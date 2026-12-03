@@ -155,10 +155,12 @@ def whats_importar(nome, ja):
     chats = evo("POST", "/chat/findChats/" + nome, {}) or []
     if isinstance(chats, dict):
         return {"erro": "Não consegui ler as conversas: " + str(chats)[:200]}
+    contatos = evo("POST", "/chat/findContacts/" + nome, {}) or []
+    nomes = {x.get("remoteJid"): x.get("pushName") for x in contatos if isinstance(x, dict) and x.get("pushName")}
     saida = []
     for c in chats[:400]:
         jid = c.get("remoteJid") or ""
-        if not jid.endswith("@s.whatsapp.net") or jid in ja:
+        if not (jid.endswith("@s.whatsapp.net") or jid.endswith("@lid")) or jid in ja:
             continue
         r = evo("POST", "/chat/findMessages/" + nome, {"where": {"key": {"remoteJid": jid}}, "limit": 25}) or {}
         regs = ((r.get("messages") or {}).get("records") if isinstance(r, dict) else None) or []
@@ -168,7 +170,14 @@ def whats_importar(nome, ja):
         if not msgs:
             continue
         msgs.sort(key=lambda m: m.get("ts") or 0)
-        nomec = c.get("pushName") or (c.get("name") or "")
+        nomec = nomes.get(jid) or c.get("pushName") or c.get("name") or next((m.get("pushName") for m in regs if not (m.get("key") or {}).get("fromMe") and m.get("pushName")), "")
+        fone = jid.split("@")[0] if jid.endswith("@s.whatsapp.net") else ""
+        for m in regs:
+            k = m.get("key") or {}
+            alt = k.get("remoteJidAlt") or k.get("senderPn") or ""
+            if alt.endswith("@s.whatsapp.net"):
+                fone = alt.split("@")[0]
+                break
         tudo = (" " + nomec + " " + " ".join(m["t"] for m in msgs) + " ").lower()
         pontos = {n: sum(tudo.count(p) for p in ps) for n, ps in NICHO_PALAVRAS.items()}
         nicho, pts = max(pontos.items(), key=lambda x: x[1])
@@ -179,7 +188,7 @@ def whats_importar(nome, ja):
             tipo = "lead"
         nota = min(100, 15 + pts * 8 + interesse * 6 + (10 if any(m["de"] == "ele" for m in msgs[-3:]) else 0))
         ult = msgs[-1].get("ts") or 0
-        saida.append({"jid": jid, "nome": nomec or jid.split("@")[0], "whats": jid.split("@")[0], "nicho": nicho if pts else "",
+        saida.append({"jid": jid, "nome": nomec or fone or "Sem nome", "whats": fone, "nicho": nicho if pts else "",
                       "tipo": tipo, "nota": nota if tipo == "lead" else 0, "ultima": datetime.datetime.fromtimestamp(int(ult)).date().isoformat() if ult else "",
                       "resumo": " / ".join(("Tony: " if m["de"] == "eu" else "") + m["t"] for m in msgs[-4:])[:500], "msgs": msgs[-12:]})
     return {"conversas": saida}
