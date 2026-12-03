@@ -80,7 +80,7 @@ server.registerTool("ver_lead", { description: "Ficha completa de um lead (por i
 });
 
 server.registerTool("criar_lead", { description: "Cria um lead no pipeline do nicho.",
-  inputSchema: { nome: z.string(), empresa: z.string().optional(), nicho: z.enum(["clinicas", "revendas", "industria", "mecanicas"]), cidade: z.string().optional(),
+  inputSchema: { nome: z.string(), empresa: z.string().optional(), nicho: z.enum(["clinicas", "revendas", "industria", "mecanicas", "outros"]), cidade: z.string().optional(),
     whats: z.string().optional(), instagram: z.string().optional(), origem: z.string().optional(), dor: z.string().optional(), valor: z.number().optional() } }, async (a) =>
   txt(await mudar((db, us) => { if (!pode(db, "criar_leads")) return BLOQ;
     const l = { id: uid(), nome: a.nome, empresa: a.empresa || "", nicho: a.nicho, cidade: a.cidade || "", whats: a.whats || "", insta: a.instagram || "",
@@ -140,7 +140,7 @@ server.registerTool("marcar_reuniao", { description: "Marca reunião na agenda d
   })));
 
 server.registerTool("adicionar_achado", { description: "Põe uma empresa encontrada na fila do Caçador de leads, para o Tony aprovar.",
-  inputSchema: { empresa: z.string(), cidade: z.string(), nicho: z.enum(["clinicas", "revendas", "industria", "mecanicas"]), fonte: z.string(), sinal: z.string(), contato: z.string().optional() } }, async (a) =>
+  inputSchema: { empresa: z.string(), cidade: z.string(), nicho: z.enum(["clinicas", "revendas", "industria", "mecanicas", "outros"]), fonte: z.string(), sinal: z.string(), contato: z.string().optional() } }, async (a) =>
   txt(await mudar((db) => { if (!pode(db, "cacador")) return BLOQ;
     let nota = 30; if (/anunci/i.test(a.sinal)) nota += 25; if (/vendedor|atendente/i.test(a.sinal)) nota += 20; if (/demora/i.test(a.sinal)) nota += 20; if (a.contato) nota += 10;
     db.cacador.achados.push({ id: uid(), d: hoje(), status: "fila", empresa: a.empresa, cidade: a.cidade, nicho: a.nicho, fonte: a.fonte, sinal: a.sinal, whats: a.contato || "", nota: Math.min(100, nota) });

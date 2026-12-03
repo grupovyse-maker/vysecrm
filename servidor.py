@@ -188,7 +188,7 @@ def whats_importar(nome, ja):
             tipo = "lead"
         nota = min(100, 15 + pts * 8 + interesse * 6 + (10 if any(m["de"] == "ele" for m in msgs[-3:]) else 0))
         ult = msgs[-1].get("ts") or 0
-        saida.append({"jid": jid, "nome": nomec or fone or "Sem nome", "whats": fone, "nicho": nicho if pts else "",
+        saida.append({"jid": jid, "nome": nomec or fone or "Sem nome", "whats": fone, "nicho": nicho if pts else ("outros" if tipo == "lead" else ""),
                       "tipo": tipo, "nota": nota if tipo == "lead" else 0, "ultima": datetime.datetime.fromtimestamp(int(ult)).date().isoformat() if ult else "",
                       "resumo": " / ".join(("Tony: " if m["de"] == "eu" else "") + m["t"] for m in msgs[-4:])[:500], "msgs": msgs[-12:]})
     return {"conversas": saida}
