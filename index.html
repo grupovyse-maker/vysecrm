@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><link rel="manifest" href="manifest.json">
+<title>Vyse CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fundo:#0e1422;--lateral:#1a2232;--card:#121a29;--card2:#182133;--borda:rgba(255,255,255,.08);--borda2:rgba(255,255,255,.16);
+--tinta:#eef2f7;--suave:#a3acbb;--apagado:#6b7486;--azul:#d3e8f1;--laranja:#fbc285;--lima:#dcefb6;--cinza:#7c8698;--vermelho:#ff8a8a;--verde:#9be3b5;
+--f:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--azul)}
+.app{display:flex;height:100vh}
+/* vidro */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(700px 520px at 8% 0%,rgba(110,150,255,.30),transparent 70%),
+ radial-gradient(640px 520px at 100% 25%,rgba(251,194,133,.16),transparent 70%),
+ radial-gradient(620px 480px at 45% 105%,rgba(120,220,200,.16),transparent 70%)}
+.lat{background:rgba(26,34,50,.55)!important;border-right:1px solid var(--borda);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.card,.col,.chat,.conv,.cal .d,.sem{background:rgba(255,255,255,.045)!important;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-color:rgba(255,255,255,.12)!important}
+.card.claro,.lc,.msgs,.cal .cab,.sem .sc,.no{background:rgba(255,255,255,.07)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cx{background:rgba(26,34,50,.72)!important;backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%)}
+.card,.col,.lc{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.18)}
+.cal{background:rgba(255,255,255,.06)!important}
+/* lateral */
+.lat{width:248px;flex:none;background:var(--lateral);padding:26px 18px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;margin:0 8px 26px}
+.marca{letter-spacing:.04em}
+.it{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--suave);cursor:pointer;font-weight:500;border:0;background:none;width:100%;text-align:left}
+.it:hover{color:var(--tinta)}.it.on{background:rgba(255,255,255,.07);color:var(--tinta);font-weight:700}
+.it svg{width:19px;height:19px;flex:none}
+.it .n{margin-left:auto;background:var(--laranja);color:#2a1a08;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.sep{height:1px;background:var(--borda);margin:14px 8px}
+.grupo{color:var(--apagado);font-size:12.5px;margin:4px 12px 6px}
+.eu{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04)}
+/* principal */
+.prin{flex:1;overflow:auto;padding:28px 34px 60px}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.topo h1{font-size:24px;font-weight:800;flex:1}
+.redondo{width:44px;height:44px;border-radius:50%;border:1px solid var(--borda2);background:none;display:grid;place-items:center;cursor:pointer;position:relative}
+.redondo svg{width:19px;height:19px}.redondo .pto{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--vermelho)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#16202e;background:var(--azul);flex:none}
+.menu{display:none}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:20px}
+.card.claro{background:var(--card2)}
+.ct{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}.ct h3{font-size:15.5px;font-weight:700}.ct .sub{color:var(--suave);font-size:13px;margin-top:4px}
+.ct .num{margin-left:auto;font-size:24px;font-weight:800}
+.grade{display:grid;gap:18px}
+.g-dash{grid-template-columns:2fr 1fr}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.mini{border:1px solid var(--borda2);border-radius:10px;padding:10px 12px}
+.mini b{display:block;font-size:13px;color:var(--suave);font-weight:600;margin-bottom:4px}
+.mini span{font-size:12.5px;border-left:3px solid var(--c,var(--azul));padding-left:6px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--azul);color:#132030}
+.btn.s{background:rgba(255,255,255,.07);color:var(--tinta);border:1px solid var(--borda2)}
+.btn.p{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.l{background:var(--laranja);color:#2a1a08}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--c,var(--azul)) 16%,transparent);color:var(--c,var(--azul));white-space:nowrap}
+.tab{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab button{border:1px solid var(--borda2);background:none;border-radius:99px;padding:7px 14px;color:var(--suave);cursor:pointer;font-weight:600}
+.tab button.on{background:var(--azul);color:#132030;border-color:var(--azul)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--suave);font-size:12.5px;padding:10px 12px;background:rgba(255,255,255,.05)}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:12px;border-bottom:1px solid var(--borda);vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:rgba(255,255,255,.025)}
+.m{color:var(--suave);font-size:12.5px}
+input,select,textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--borda2);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--azul)}
+select option{background:#1a2232}
+label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
+.vazio{color:var(--apagado);padding:18px 4px;text-align:center}
+/* kanban */
+.kan{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.col{width:272px;flex:none;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px;min-height:200px}
+.col.sobre{border-color:var(--azul)}
+.colt{display:flex;align-items:center;gap:8px;margin:2px 4px 12px;font-weight:700}.colt .m{margin-left:auto}
+.lc{background:var(--card2);border:1px solid var(--borda);border-radius:12px;padding:12px;margin-bottom:9px;cursor:grab}
+.lc:hover{border-color:var(--borda2)}
+.lc .t{font-weight:700;margin-bottom:3px}.lc .r{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+.score{font-size:11px;font-weight:800;border-radius:7px;padding:2px 6px;background:rgba(255,255,255,.07)}
+.score.q{color:var(--laranja)}.score.mq{color:var(--azul)}.score.f{color:var(--cinza)}
+/* agenda */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--borda);border-radius:14px;overflow:hidden}
+.cal .d{background:var(--card);min-height:104px;padding:8px;cursor:pointer}
+.cal .d.fora{opacity:.4}.cal .d.hj .dn{background:var(--azul);color:#132030;border-radius:99px;padding:1px 7px}
+.cal .cab{background:var(--card2);padding:8px;text-align:center;color:var(--suave);font-size:12px;font-weight:600}
+.ev{font-size:11.5px;padding:3px 6px;border-radius:6px;margin-top:4px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem{display:grid;grid-template-columns:52px repeat(7,1fr);border:1px solid var(--borda);border-radius:14px;overflow:hidden}
+.sem .h{height:46px;border-top:1px solid var(--borda);border-left:1px solid var(--borda);position:relative;cursor:pointer}
+.sem .hl{height:46px;border-top:1px solid var(--borda);color:var(--apagado);font-size:11px;padding:3px 6px}
+.sem .sc{padding:8px;text-align:center;font-size:12px;color:var(--suave);border-left:1px solid var(--borda);background:var(--card2)}
+.sem .evb{position:absolute;left:3px;right:3px;top:2px;z-index:2;font-size:11px;border-radius:7px;padding:4px 6px;background:color-mix(in srgb,var(--c) 28%,var(--card));color:var(--tinta);border-left:3px solid var(--c);overflow:hidden}
+/* chat */
+.chat{display:grid;grid-template-columns:300px 1fr;gap:0;height:560px;border:1px solid var(--borda);border-radius:18px;overflow:hidden}
+.conv{border-right:1px solid var(--borda);overflow:auto;background:var(--card)}
+.conv .c{padding:13px 14px;border-bottom:1px solid var(--borda);cursor:pointer}.conv .c.on{background:rgba(255,255,255,.06)}
+.msgs{display:flex;flex-direction:column;background:var(--card2)}
+.msgs .lista{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.bl{max-width:72%;padding:9px 12px;border-radius:14px;line-height:1.4}
+.bl.ele{background:rgba(255,255,255,.07);align-self:flex-start}.bl.ag{background:#24405a;align-self:flex-end}.bl.eu{background:#4a3a22;align-self:flex-end}
+.bl small{display:block;color:var(--apagado);font-size:10.5px;margin-top:3px}
+.envio{display:flex;gap:8px;padding:12px;border-top:1px solid var(--borda)}
+/* fluxo */
+.fluxo{display:flex;flex-direction:column;align-items:center;gap:0}
+.no{width:100%;max-width:420px;background:var(--card2);border:1px solid var(--borda2);border-radius:14px;padding:12px 14px;position:relative}
+.no .tp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--c);margin-bottom:4px}
+.seta{width:2px;height:22px;background:var(--borda2)}
+.lig{width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.12);border:0;cursor:pointer;position:relative;flex:none}
+.lig:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--cinza);transition:.2s}
+.lig.on{background:var(--verde)}.lig.on:after{left:21px;background:#0e1a12}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:50;padding:16px}
+.modal.on{display:grid}
+.cx{background:var(--lateral);border:1px solid var(--borda2);border-radius:20px;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:24px}
+.cx h2{font-size:19px;margin-bottom:4px}
+.ff{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.hist{border-left:2px solid var(--borda2);padding:2px 0 8px 12px;font-size:12.5px;color:var(--suave)}
+#bt-claude{position:fixed;right:22px;bottom:22px;z-index:70;display:flex;align-items:center;gap:10px;padding:14px 22px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:rgba(20,24,34,.75);color:#fff;font-weight:800;font-size:15px;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#bt-claude i{width:10px;height:10px;border-radius:50%;background:#5be3a6;box-shadow:0 0 10px #5be3a6}
+#chat-claude{position:fixed;right:22px;bottom:86px;z-index:70;width:400px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 120px);display:none;flex-direction:column;border-radius:20px;border:1px solid var(--borda2);background:rgba(22,28,42,.82);backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%);box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+#chat-claude.on{display:flex}
+.cc-topo{display:flex;gap:6px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--borda)}.cc-topo div{flex:1}.cc-topo small{display:block;color:var(--suave);font-size:12px}
+.cc-msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+@media(max-width:900px){#bt-claude{bottom:16px;right:14px}#chat-claude{right:12px;bottom:76px;height:70vh}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--azul);color:#132030;font-weight:700;padding:11px 18px;border-radius:12px;z-index:90;display:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .cx{max-width:400px}
+.aviso{background:rgba(251,194,133,.1);border:1px solid rgba(251,194,133,.3);color:var(--laranja);padding:10px 12px;border-radius:12px;font-size:12.5px;margin-bottom:14px}
+/* celular */
+@media(max-width:900px){
+ .lat{position:fixed;inset:0 auto 0 0;z-index:60;transform:translateX(-100%);transition:.25s;box-shadow:20px 0 60px rgba(0,0,0,.5)}
+ .lat.on{transform:none}.menu{display:grid}
+ .prin{padding:16px 14px 90px}.topo h1{font-size:20px}
+ .g-dash,.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}
+ .chat{grid-template-columns:1fr;height:auto}.conv{max-height:220px}.msgs{height:460px}
+ .ff{grid-template-columns:1fr}.cal .d{min-height:64px;padding:4px}.ev{font-size:9.5px;padding:1px 3px}
+ .esc-cel{display:none}.sem{font-size:10px}
+}
+</style></head><body>
+<div id="raiz"></div><div class="modal" id="modal"><div class="cx" id="cx"></div></div><div class="toast" id="toast"></div>
+<script>
+/* ============ ícones ============ */
+const I=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${({
+dash:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+pipe:'<path d="M4 5h16M4 12h11M4 19h6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+task:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+funil:'<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',bot:'<rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M9 14h.01M15 14h.01"/>',
+auto:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+team:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-3.5 3.8-5 7-5s6 1.5 7 5M16 14c2.5 0 4.5 1.2 5.5 4"/>',
+cfg:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',sino:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 0 0 4 0"/>',
+claude:'<path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M5 19l2.8-2.8M16.2 7.8 19 5"/>',social:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.7 10.7 6.6-3.4M8.7 13.3l6.6 3.4"/>',mira:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',sair:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'
+})[n]}</svg>`;
+
+/* ============ base ============ */
+const NICHOS_PADRAO=[
+ {id:"clinicas",nome:"Clínicas",cor:"#d3e8f1",campo:"Nº de profissionais",etapas:["Novo lead","Contato feito","Reunião marcada","Diagnóstico","Proposta enviada","Negociação","Fechado","Perdido"]},
+ {id:"revendas",nome:"Revendas",cor:"#fbc285",campo:"Carros no estoque",etapas:["Novo lead","Contato feito","Reunião marcada","Diagnóstico","Proposta enviada","Negociação","Fechado","Perdido"]},
+ {id:"industria",nome:"Indústria",cor:"#dcefb6",campo:"Nº de vendedores",etapas:["Novo lead","Contato feito","Reunião marcada","Diagnóstico","Proposta enviada","Negociação","Fechado","Perdido"]},
+ {id:"mecanicas",nome:"Mecânicas",cor:"#c8b6ff",campo:"Carros por mês na oficina",etapas:["Novo lead","Contato feito","Reunião marcada","Diagnóstico","Proposta enviada","Negociação","Fechado","Perdido"]}];
+const ORIGENS=["Agente SDR","Reels / link da bio","Instagram DM","Biblioteca de Anúncios","Vaga de vendedor + CNPJ","Indicação","Anúncio","Prospecção manual","Cliente antigo"];
+const CANAIS=["WhatsApp oficial","WhatsApp não oficial","Instagram","Messenger","LinkedIn","Ligação","E-mail","Presencial"];
+function dbPadrao(){return{
+ nichos:NICHOS_PADRAO,leads:[],tarefas:[],eventos:[],
+ config:{produto:"Funil de geração de visitas / agendamento automático",valorPadrao:25000,diasParado:5,inicio:"08:00",fim:"19:00",duracao:45},
+ funis:[
+  {id:"f1",nome:"Biblioteca de Anúncios → WhatsApp",nicho:"revendas",ativo:true,obj:"Achar quem já anuncia e mostrar que o lead morre no atendimento",passos:[
+   {dia:0,canal:"WhatsApp não oficial",texto:"Oi {nome}, vi o anúncio da {empresa} rodando. Quanto tempo vocês levam pra responder quem chama de noite?"},
+   {dia:1,canal:"Instagram",texto:"Curtir 2 posts e responder um story"},{dia:2,canal:"Ligação",texto:"Ligar e oferecer o teste do agente ao vivo"},
+   {dia:4,canal:"WhatsApp não oficial",texto:"Mandar o vídeo de case do mesmo nicho"},{dia:7,canal:"WhatsApp não oficial",texto:"Última: posso te mostrar em 15 min como fica na tua loja?"}]},
+  {id:"f2",nome:"Vaga de vendedor + CNPJ",nicho:"industria",ativo:true,obj:"Empresa contratando vendedor = dor comercial agora",passos:[
+   {dia:0,canal:"LinkedIn",texto:"Conectar com o dono / diretor comercial"},{dia:1,canal:"WhatsApp não oficial",texto:"Vi que vocês estão contratando vendedor. Antes de contratar, já pensou em quem atende o lead fora do horário?"},
+   {dia:3,canal:"Ligação",texto:"Ligar para marcar o diagnóstico"},{dia:6,canal:"E-mail",texto:"Mandar o estudo de caso"}]},
+  {id:"f3",nome:"Reels → link da bio",nicho:"clinicas",ativo:true,obj:"Lead quente que viu o vídeo e chamou",passos:[
+   {dia:0,canal:"WhatsApp oficial",texto:"Agente SDR responde na hora e marca a reunião"},{dia:1,canal:"WhatsApp oficial",texto:"Lembrete da reunião"},{dia:3,canal:"Ligação",texto:"Se não marcou: Tony liga"}]},
+  {id:"f4",nome:"Indicação de cliente",nicho:"mecanicas",ativo:false,obj:"Cliente atual indica dono do mesmo ramo",passos:[
+   {dia:0,canal:"WhatsApp oficial",texto:"Oi {nome}, o {indicador} me passou teu contato…"},{dia:2,canal:"Presencial",texto:"Visita na oficina"}]}],
+ automacoes:[
+  {id:"a1",tipo:"fluxo",nome:"Comentou 'AGENTE' no Reels → DM com o teste",ativo:false,gatilho:"Comentário no Instagram contém AGENTE",passos:[
+   {tp:"Ação",t:"Responder o comentário: 'Te mandei no direct 👊'"},{tp:"Ação",t:"Enviar DM com o link do WhatsApp do agente"},{tp:"Condição",t:"Respondeu em 24 h?"},{tp:"Ação",t:"Criar lead em Clínicas ou Revendas conforme o ramo"}]},
+  {id:"a2",tipo:"fluxo",nome:"Lead novo no WhatsApp → agente SDR assume",ativo:true,gatilho:"Mensagem nova de número desconhecido",passos:[
+   {tp:"Ação",t:"Criar lead com origem e nicho"},{tp:"Ação",t:"Agente SDR responde em até 1 min"},{tp:"Condição",t:"Marcou reunião?"},{tp:"Ação",t:"Criar evento na agenda + tarefa 'preparar diagnóstico'"}]},
+  {id:"a3",tipo:"fluxo",nome:"Negócio parado → tarefa para o dono do lead",ativo:true,gatilho:"Lead parado na mesma etapa há X dias",passos:[{tp:"Ação",t:"Criar tarefa 'retomar'"},{tp:"Ação",t:"Avisar no sino"}]},
+  {id:"a4",tipo:"fluxo",nome:"Reunião amanhã → lembrete no WhatsApp",ativo:true,gatilho:"Evento na agenda daqui a 24 h",passos:[{tp:"Ação",t:"Enviar modelo de lembrete (API oficial)"},{tp:"Condição",t:"Confirmou?"},{tp:"Ação",t:"Se não: tarefa ligar"}]},
+  {id:"g1",tipo:"agente",nome:"Vendedor da Vyse",area:"SDR · capta e marca reunião",ativo:false,funcao:"Atende quem chega pelos Reels, Instagram e WhatsApp, entende a empresa e marca a reunião com o Tony.",canais:["WhatsApp oficial","Instagram"]},
+  {id:"g2",tipo:"agente",nome:"Caçador",area:"Prospecção · acha empresas",ativo:false,funcao:"Varre a Biblioteca de Anúncios e vagas de vendedor, cria o lead no nicho certo e coloca na cadência.",canais:["Biblioteca de Anúncios","LinkedIn"]},
+  {id:"g3",tipo:"agente",nome:"Analista do Funil",area:"Gestão · lê as conversas",ativo:false,funcao:"Lê as conversas e reuniões, marca objeções (preço, sócio, concorrente) e sugere a próxima etapa.",canais:["CRM"]}],
+ conexoes:[
+  {id:"waof",nome:"WhatsApp API oficial",desc:"Cloud API pelo app Vyse Conexão. Usar para atender lead que chamou e lembretes.",tipo:"Oficial",status:"desconectado",campos:["Phone number ID","Token do usuário do sistema"]},
+  {id:"wanof",nome:"WhatsApp não oficial",desc:"Evolution API / QR code. Só prospecção, com limite diário e aquecimento do chip.",tipo:"Não oficial",status:"desconectado",campos:["URL da instância","API key","Limite por dia"]},
+  {id:"ig",nome:"Instagram",desc:"DMs e comentários pela API da Meta (automações estilo ManyChat).",tipo:"Oficial",status:"desconectado",campos:["Conta do Instagram","Token da página"]},
+  {id:"msg",nome:"Messenger",desc:"Mensagens da página do Facebook.",tipo:"Oficial",status:"desconectado",campos:["Página","Token da página"]},
+  {id:"gcal",nome:"Google Agenda",desc:"Sincroniza as reuniões com a agenda 'Reuniões do Tony'.",tipo:"Oficial",status:"desconectado",campos:["Agenda (ID)"]},
+  {id:"lib",nome:"Biblioteca de Anúncios",desc:"Busca empresas anunciando por cidade e nicho.",tipo:"Oficial",status:"desconectado",campos:["Token da Meta"]},
+  {id:"li",nome:"LinkedIn",desc:"Semiautomático: o CRM gera a lista e a mensagem, a pessoa envia.",tipo:"Manual",status:"desconectado",campos:["Perfil"]},
+  {id:"ai",nome:"IA do agente",desc:"Chave da Anthropic usada só pelos agentes.",tipo:"Oficial",status:"desconectado",campos:["Chave da API"]}],
+ conversas:[],notifs:[],
+ cacador:{ativo:false,limiteDia:30,aprovar:true,cidades:"Brusque, Itajaí, Blumenau, Gaspar, Balneário Camboriú",
+  nichos:{clinicas:true,revendas:true,industria:true,mecanicas:true},
+  fontes:[
+   {id:"lib",nome:"Biblioteca de Anúncios da Meta",desc:"Empresas que estão anunciando agora: já gastam com lead e perdem no atendimento.",ativo:true},
+   {id:"vagas",nome:"Vagas de vendedor + CNPJ",desc:"Empresa contratando vendedor ou atendente = dor comercial hoje.",ativo:true},
+   {id:"maps",nome:"Google Maps",desc:"Clínicas, revendas e oficinas por cidade, com nota e nº de avaliações.",ativo:true},
+   {id:"insta",nome:"Instagram",desc:"Perfis do nicho na região, quem comentou nos Reels do Tony e seguidores novos.",ativo:false},
+   {id:"linkedin",nome:"LinkedIn",desc:"Donos e diretores comerciais (lista + mensagem pronta, envio manual).",ativo:false}],
+  sinais:["Anuncia mas demora a responder","Contratando vendedor/atendente","Muitas avaliações citando demora no WhatsApp","Sem atendimento fora do horário","Acabou de abrir / expandir"],
+  achados:[]},
+ social:{ativo:false,metas:{curtir:20,comentar:10,story:10,conectar:10,dm:5},
+  redes:[{id:"ig",nome:"Instagram",ativo:true},{id:"li",nome:"LinkedIn",ativo:true},{id:"fb",nome:"Facebook",ativo:false}],
+  modelos:{clinicas:"Que trabalho bonito, {nome}! Curiosidade: quem responde os pacientes que chamam de noite aí na {empresa}?",
+   revendas:"Estoque top, {nome}! Vocês conseguem responder na hora quem chama pelo anúncio fora do horário?",
+   industria:"Parabéns pelo crescimento da {empresa}! Como vocês atendem os pedidos que chegam pelo WhatsApp depois das 18h?",
+   mecanicas:"Serviço caprichado, {nome}! Quantos orçamentos chegam por mensagem e ficam sem resposta no fim de semana?"},
+  feitos:{}}}}
+
+let D=null,EU=null,USUARIOS=[],TOK=localStorage.getItem("vcrm_tok"),V=localStorage.getItem("vcrm_v")||"dash";
+const UI={nicho:"clinicas",calModo:"mes",calRef:new Date(),conv:null,busca:"",tarefaFiltro:"hoje",autoTab:"fluxo",funil:null,auto:null,pipeDono:"todos"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const iso=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
+const HOJE=()=>iso(new Date());
+const brl=v=>"R$ "+Number(v||0).toLocaleString("pt-BR",{maximumFractionDigits:0});
+const k=v=>v>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":String(v);
+const dbr=d=>d?d.split("-").reverse().slice(0,2).join("/"):"";
+const dias=(a,b=HOJE())=>Math.round((new Date(b)-new Date(a))/864e5);
+const nicho=id=>D.nichos.find(n=>n.id===id)||D.nichos[0];
+const usu=id=>USUARIOS.find(u=>u.id===id);
+const ini=n=>(n||"?").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+
+async function api(rota,corpo){const r=await fetch(rota,{method:corpo?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOK},body:corpo?JSON.stringify(corpo):undefined});
+ if(r.status===401&&rota!=="/api/login"){TOK=null;localStorage.removeItem("vcrm_tok");return telaLogin()}return r.json()}
+let salvando,VER=0;function salvar(){clearTimeout(salvando);salvando=setTimeout(enviarDados,300);render()}
+async function enviarDados(){const r=await fetch("/api/dados",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOK},body:JSON.stringify({...D,_versao:VER})});
+ const j=await r.json();if(r.status===409){toast("Alguém (ou o Claude) mudou o CRM. Recarreguei, refaz a última mudança.");return recarregar()}if(j.versao)VER=j.versao}
+async function recarregar(){const r=await api("/api/dados");if(!r||r.erro)return;D=r.db;VER=r.versao;USUARIOS=r.usuarios;render()}
+setInterval(async()=>{if(!TOK||!D||$("#modal").classList.contains("on")||document.activeElement?.matches("input,textarea,select"))return;
+ const r=await api("/api/dados");if(r&&r.versao!==undefined&&r.versao!==VER){D=r.db;VER=r.versao;USUARIOS=r.usuarios;render()}},15000);
+
+/* ============ regras de venda ============ */
+const ehFim=e=>e==="Fechado"||e==="Perdido";
+function score(l){ // 0–100: pontuação do lead
+ let s=10;const n=nicho(l.nicho),i=n.etapas.indexOf(l.etapa);
+ s+=Math.max(0,i)*9;
+ s+={"Reels / link da bio":18,"Indicação":20,"Agente SDR":14,"Instagram DM":12,"Anúncio":10,"Cliente antigo":15}[l.origem]||4;
+ if(l.whats)s+=6;if(l.decisor)s+=10;if(l.dor)s+=6;
+ const ult=(l.hist||[]).at(-1);if(ult&&dias(ult.d)<=2)s+=8;else if(ult&&dias(ult.d)>10)s-=12;
+ if(parado(l))s-=10;return Math.max(0,Math.min(100,s))}
+function temp(s){return s>=60?["Quente","q","var(--laranja)"]:s>=35?["Morno","mq","var(--azul)"]:["Frio","f","var(--cinza)"]}
+function parado(l){return !ehFim(l.etapa)&&l.mov&&dias(l.mov)>=D.config.diasParado}
+function prob(l){const n=nicho(l.nicho),i=n.etapas.indexOf(l.etapa);if(l.etapa==="Fechado")return 1;if(l.etapa==="Perdido")return 0;return Math.min(.9,.05+i*.14)}
+function meus(arr){return EU.papel==="Vendedor"?arr.filter(x=>x.dono===EU.id):arr}
+
+/* ============ notificações automáticas ============ */
+function rodarRegras(){
+ const h=HOJE();let mudou=false;
+ for(const l of D.leads){if(parado(l)&&!D.tarefas.some(t=>t.lead===l.id&&!t.feito&&t.auto==="parado")){
+  D.tarefas.push({id:uid(),titulo:"Retomar: parado em "+l.etapa,lead:l.id,data:h,tipo:"WhatsApp",dono:l.dono||EU.id,feito:false,auto:"parado"});mudou=true}}
+ if(mudou)enviarDados()}
+
+/* ============ login ============ */
+async function telaLogin(){
+ const est=await (await fetch("/api/estado")).json();
+ $("#raiz").innerHTML=`<div class="login"><div class="cx"><div class="marca"><img src="logo-vyse-branca.png" alt="" style="width:28px;height:28px">VYSE CRM</div>
+ <h2>${est.primeiro_acesso?"Criar o acesso do Dono":"Entrar"}</h2><p class="m">${est.primeiro_acesso?"Primeiro acesso: este usuário vira o Dono do CRM.":"Use o e-mail e a senha que o Dono criou para ti."}</p>
+ ${est.primeiro_acesso?`<label>Teu nome</label><input id="ln" value="Tony">`:""}
+ <label>E-mail</label><input id="le" type="email"><label>Senha</label><input id="ls" type="password">
+ <div class="acoes"><button class="btn" onclick="entrar()">${est.primeiro_acesso?"Criar e entrar":"Entrar"}</button></div><p class="m" id="lerro" style="color:var(--vermelho)"></p></div></div>`;
+ $("#ls").onkeydown=e=>e.key==="Enter"&&entrar()}
+async function entrar(){const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:$("#ln")?.value,email:$("#le").value,senha:$("#ls").value})}).then(r=>r.json());
+ if(r.erro)return $("#lerro").textContent=r.erro;TOK=r.token;localStorage.setItem("vcrm_tok",TOK);iniciar()}
+function sair(){TOK=null;localStorage.removeItem("vcrm_tok");telaLogin()}
+
+async function iniciar(){if(!TOK)return telaLogin();const r=await api("/api/dados");if(!r||r.erro)return;
+ EU=r.eu;USUARIOS=r.usuarios;D=r.db||dbPadrao();VER=r.versao||0;
+ const p=dbPadrao();for(const k in p)if(D[k]===undefined)D[k]=p[k];
+ if(!r.db)await enviarDados();rodarRegras();render()}
+
+/* ============ moldura ============ */
+const MENU=[["dash","Painel","dash"],["pipe","Pipelines","pipe"],["contatos","Contatos","user"],["tarefas","Tarefas","task"],["agenda","Agenda","cal"],["funis","Funis de prospecção","funil"],
+ null,["agente","Agente SDR","bot"],["cacador","Caçador de leads","mira"],["social","IA Social Selling","social"],["claude","Claude","claude"],["auto","Automações","auto"],["con","Conexões","plug"],["equipe","Equipe","team"],["cfg","Configurações","cfg"]];
+const TIT={social:"IA Social Selling",claude:"O que o Claude pode fazer",cacador:"Caçador de leads",dash:"Teu painel",pipe:"Pipelines por nicho",contatos:"Contatos e empresas",tarefas:"Tarefas de vendas",agenda:"Agenda",funis:"Funis de prospecção",agente:"Agente SDR",auto:"Automações",con:"Conexões",equipe:"Equipe",cfg:"Configurações"};
+function ir(v){V=v;localStorage.setItem("vcrm_v",v);$(".lat")?.classList.remove("on");render()}
+function render(){
+ if(!D)return;
+ const pend=meus(D.tarefas).filter(t=>!t.feito&&t.data<=HOJE()).length;
+ const telas={dash:vDash,pipe:vPipe,contatos:vContatos,tarefas:vTarefas,agenda:vAgenda,funis:vFunis,agente:vAgente,cacador:vCacador,social:vSocial,claude:vClaude,auto:vAuto,con:vCon,equipe:vEquipe,cfg:vCfg};
+ const so=EU.papel==="Vendedor"?["cfg","equipe","con","claude"]:[];
+ $("#raiz").innerHTML=`<div class="app"><aside class="lat"><div class="marca"><img src="logo-vyse-branca.png" alt="" style="width:28px;height:28px">VYSE CRM</div>
+ ${MENU.map(m=>m?(so.includes(m[0])?"":`<button class="it ${V===m[0]?"on":""}" onclick="ir('${m[0]}')">${I(m[2])}${m[1]}${m[0]==="tarefas"&&pend?`<span class="n">${pend}</span>`:""}</button>`):`<div class="sep"></div><div class="grupo">Máquina</div>`).join("")}
+ <div class="eu"><div class="av">${ini(EU.nome)}</div><div style="flex:1;min-width:0"><b>${esc(EU.nome)}</b><div class="m">${EU.papel}</div></div><button class="redondo" style="width:34px;height:34px" title="Sair" onclick="sair()">${I("sair")}</button></div></aside>
+ <main class="prin"><div class="topo"><button class="redondo menu" onclick="$('.lat').classList.toggle('on')">${I("menu")}</button><h1>${TIT[V]}</h1>
+ <button class="redondo" title="Buscar" onclick="buscaGlobal()">${I("busca")}</button>
+ <button class="redondo" title="Avisos" onclick="ir('tarefas')">${I("sino")}${pend?'<span class="pto"></span>':""}</button>
+ <button class="btn esc-cel" onclick="formLead()">+ Lead</button></div><div id="tela">${(telas[V]||vDash)()}</div></main></div>`;
+ posRender()}
+function posRender(){if(V==="pipe")ligarArraste();if(V==="agente"){const l=$(".msgs .lista");if(l)l.scrollTop=l.scrollHeight}}
+
+/* ============ gráficos ============ */
+function area(vals,rot,w=760,h=230){
+ const max=Math.max(...vals,1)*1.25,px=i=>40+i*(w-50)/(vals.length-1),py=v=>h-30-(v/max)*(h-50);
+ const pts=vals.map((v,i)=>[px(i),py(v)]);let d=`M${pts[0][0]},${pts[0][1]}`;
+ for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+ const imax=vals.indexOf(Math.max(...vals)),[mx,my]=pts[imax];
+ const grade=[0,.25,.5,.75,1].map(f=>{const y=py(max/1.25*f);return `<line x1="40" x2="${w-10}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.08)" stroke-dasharray="4 5"/><text x="0" y="${y+4}" fill="#6b7486" font-size="11">${k(Math.round(max/1.25*f))}</text>`}).join("");
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c4d4" stop-opacity=".55"/><stop offset="1" stop-color="#b8c4d4" stop-opacity="0"/></linearGradient></defs>
+ ${grade}<path d="${d} L${pts.at(-1)[0]},${h-30} L${pts[0][0]},${h-30}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#e8eef5" stroke-width="2.4"/>
+ <line x1="${mx}" x2="${mx}" y1="${my}" y2="${h-30}" stroke="rgba(255,255,255,.35)"/><circle cx="${mx}" cy="${my}" r="7" fill="#e8eef5" stroke="#121a29" stroke-width="3"/>
+ <rect x="${Math.min(mx-48,w-110)}" y="${Math.max(my-52,0)}" width="96" height="38" rx="8" fill="#5b6576"/><text x="${Math.min(mx,w-62)}" y="${Math.max(my-29,23)}" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">${brl(vals[imax])}</text>
+ ${rot.map((r,i)=>i%Math.ceil(rot.length/6)===0?`<text x="${px(i)}" y="${h-6}" text-anchor="middle" fill="#6b7486" font-size="11">${r}</text>`:"").join("")}</svg>`}
+function barras(a,b,rot,w=420,h=220){const max=Math.max(...a,...b,1),bw=(w-30)/a.length;
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%">${a.map((v,i)=>{const x=20+i*bw+bw/2,ha=(v/max)*(h-50),hb=(b[i]/max)*(h-50);
+ return `<rect x="${x-7}" y="${h-30-ha}" width="5" height="${Math.max(ha,2)}" rx="2.5" fill="#d3e8f1"/><rect x="${x+2}" y="${h-30-hb}" width="5" height="${Math.max(hb,2)}" rx="2.5" fill="#fbc285"/><text x="${x}" y="${h-8}" text-anchor="middle" fill="#6b7486" font-size="11">${rot[i]}</text>`}).join("")}</svg>`}
+function linhaG(vals,rot,w=420,h=220){const max=Math.max(...vals,1)*1.2,px=i=>20+i*(w-40)/(vals.length-1),py=v=>h-34-(v/max)*(h-60);
+ return `<svg viewBox="0 0 ${w} ${h}" width="100%">${rot.map((r,i)=>`<line x1="${px(i)}" x2="${px(i)}" y1="10" y2="${h-30}" stroke="rgba(255,255,255,.06)"/><text x="${px(i)}" y="${h-8}" text-anchor="middle" fill="#6b7486" font-size="11">${r}</text>`).join("")}
+ <polyline points="${vals.map((v,i)=>px(i)+","+py(v)).join(" ")}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>`}
+function rosca(partes,tam=230){const tot=partes.reduce((s,p)=>s+p.v,0)||1;let a=-Math.PI/2;const r=tam/2-18,c=tam/2;
+ if(!partes.some(p=>p.v))return `<svg viewBox="0 0 ${tam} ${tam}" width="${tam}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="44"/></svg>`;
+ return `<svg viewBox="0 0 ${tam} ${tam}" width="${tam}" style="max-width:100%">${partes.map(p=>{const ang=p.v/tot*Math.PI*2;if(!ang)return"";const a2=a+ang-.0001;
+ const x1=c+r*Math.cos(a),y1=c+r*Math.sin(a),x2=c+r*Math.cos(a2),y2=c+r*Math.sin(a2);const s=`<path d="M${x1},${y1} A${r},${r} 0 ${ang>Math.PI?1:0} 1 ${x2},${y2}" fill="none" stroke="${p.c}" stroke-width="44"/>`;a+=ang;return s}).join("")}</svg>`}
+
+/* ============ PAINEL ============ */
+function vDash(){
+ const L=meus(D.leads),h=HOJE(),mes=h.slice(0,7);
+ const ganhos=L.filter(l=>l.etapa==="Fechado"),gMes=ganhos.filter(l=>(l.fechado||"").startsWith(mes));
+ const abertos=L.filter(l=>!ehFim(l.etapa)),previsto=abertos.reduce((s,l)=>s+l.valor*prob(l),0);
+ const reun=D.eventos.filter(e=>e.data>=h).length,ag=D.eventos.filter(e=>e.quem==="Agente SDR"&&e.data.startsWith(mes)).length;
+ const d28=[...Array(28)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return iso(d)});
+ const pipeDia=d28.map(d=>L.filter(l=>l.criado<=d&&(!ehFim(l.etapa)||(l.fechado||l.mov||"")>d)).reduce((s,l)=>s+Number(l.valor||0),0));
+ const d7=d28.slice(-7),rot7=d7.map(d=>d.slice(8));
+ const novos=d7.map(d=>L.filter(l=>l.criado===d).length),contat=d7.map(d=>L.filter(l=>(l.hist||[]).some(x=>x.d===d)).length),
+  reun7=d7.map(d=>D.eventos.filter(e=>(e.criado||e.data)===d).length);
+ const porN=D.nichos.map(n=>({n,v:abertos.filter(l=>l.nicho===n.id).length}));
+ const conv=L.length?Math.round(ganhos.length/L.length*100):0;
+ const top=abertos.map(l=>({l,s:score(l)})).sort((a,b)=>b.s-a.s).slice(0,5);
+ return `${!L.length?`<div class="aviso">CRM vazio. Cadastra o primeiro lead no botão <b>+ Lead</b>, ou carrega os exemplos em Configurações para ver tudo funcionando.</div>`:""}
+ <div class="grade g-dash">
+ <div class="card"><div class="ct"><div><h3>Valor no pipeline</h3><div class="sub">Últimos 28 dias</div></div><div class="num">${brl(abertos.reduce((s,l)=>s+Number(l.valor||0),0))}</div></div>${area(pipeDia,d28.map(dbr))}</div>
+ <div class="card"><div class="ct"><h3>Leads por nicho</h3><div class="sub" style="margin-left:auto">Em aberto</div></div>
+  <div style="display:grid;place-items:center;margin:6px 0 16px">${rosca(porN.map(p=>({v:p.v,c:p.n.cor})),210)}</div>
+  <div class="grade g2" style="gap:10px">${porN.map(p=>`<div class="mini" style="--c:${p.n.cor}"><b>${p.n.nome}</b><span>${p.v} lead${p.v===1?"":"s"}</span></div>`).join("")}</div></div>
+ </div>
+ <div class="grade g4" style="margin-top:18px">
+  <div class="mini card" style="--c:var(--laranja)"><b>Vendas no mês</b><span style="font-size:20px;font-weight:800">${gMes.length} · ${brl(gMes.reduce((s,l)=>s+Number(l.valor||0),0))}</span></div>
+  <div class="mini card" style="--c:var(--azul)"><b>Previsão ponderada</b><span style="font-size:20px;font-weight:800">${brl(previsto)}</span></div>
+  <div class="mini card" style="--c:var(--lima)"><b>Reuniões à frente</b><span style="font-size:20px;font-weight:800">${reun} <small class="m">· ${ag} pelo agente no mês</small></span></div>
+  <div class="mini card" style="--c:#c8b6ff"><b>Conversão geral</b><span style="font-size:20px;font-weight:800">${conv}%</span></div></div>
+ <div class="grade g-dash" style="margin-top:18px">
+  <div class="grade g2">
+   <div class="card"><div class="ct"><div><h3>Leads novos</h3><div class="sub">Últimos 7 dias</div></div><div class="num">${novos.reduce((a,b)=>a+b,0)}</div></div>${linhaG(novos,rot7)}</div>
+   <div class="card"><div class="ct"><div><h3>Contatos × reuniões</h3><div class="sub"><span style="color:var(--azul)">●</span> contatos <span style="color:var(--laranja)">●</span> reuniões</div></div><div class="num">${reun7.reduce((a,b)=>a+b,0)}</div></div>${barras(contat,reun7,rot7)}</div>
+  </div>
+  <div class="card claro"><div class="ct"><h3>Leads mais quentes</h3><a style="margin-left:auto;cursor:pointer;font-size:13px" onclick="ir('contatos')">Ver todos</a></div>
+   <table><tr><th>Lead</th><th style="text-align:right">Nota</th></tr>${top.map(({l,s})=>`<tr class="cl" onclick="abrirLead('${l.id}')"><td><b>${esc(l.nome)}</b><div class="m">${esc(l.empresa||nicho(l.nicho).nome)}</div></td><td style="text-align:right"><span class="score ${temp(s)[1]}">${s}</span></td></tr>`).join("")||`<tr><td colspan="2" class="vazio">Sem leads em aberto</td></tr>`}</table></div>
+ </div>`}
+
+/* ============ PIPELINE (kanban) ============ */
+function vPipe(){
+ const n=nicho(UI.nicho);let L=meus(D.leads).filter(l=>l.nicho===n.id);
+ if(UI.pipeDono!=="todos")L=L.filter(l=>l.dono===UI.pipeDono);
+ const ab=L.filter(l=>!ehFim(l.etapa));
+ return `<div class="tab">${D.nichos.map(x=>`<button class="${x.id===n.id?"on":""}" onclick="UI.nicho='${x.id}';render()">${x.nome} · ${meus(D.leads).filter(l=>l.nicho===x.id&&!ehFim(l.etapa)).length}</button>`).join("")}
+ ${EU.papel!=="Vendedor"?`<select style="width:auto;margin-left:auto" onchange="UI.pipeDono=this.value;render()"><option value="todos">Todos da equipe</option>${USUARIOS.map(u=>`<option value="${u.id}" ${UI.pipeDono===u.id?"selected":""}>${esc(u.nome)}</option>`).join("")}</select>`:""}</div>
+ <div class="m" style="margin-bottom:12px">${D.config.produto} · ${ab.length} em aberto · ${brl(ab.reduce((s,l)=>s+Number(l.valor||0),0))} · previsão ${brl(ab.reduce((s,l)=>s+l.valor*prob(l),0))} · arraste os cartões entre as etapas</div>
+ <div class="kan">${n.etapas.map(e=>{const ls=L.filter(l=>l.etapa===e).sort((a,b)=>score(b)-score(a));
+ return `<div class="col" data-etapa="${esc(e)}"><div class="colt"><span class="pill" style="--c:${e==="Fechado"?"var(--verde)":e==="Perdido"?"var(--vermelho)":n.cor}">${ls.length}</span>${e}<span class="m">${k(ls.reduce((s,l)=>s+Number(l.valor||0),0))}</span></div>
+ ${ls.map(cartao).join("")}<button class="btn s p" style="width:100%;margin-top:4px" onclick="formLead(null,'${n.id}','${esc(e)}')">+ adicionar</button></div>`}).join("")}</div>`}
+function cartao(l){const s=score(l),t=temp(s),u=usu(l.dono);
+ return `<div class="lc" draggable="true" data-id="${l.id}" onclick="abrirLead('${l.id}')"><div class="t">${esc(l.nome)}</div><div class="m">${esc(l.empresa||"")}${l.cidade?" · "+esc(l.cidade):""}</div>
+ <div class="r"><span class="score ${t[1]}">${s} ${t[0]}</span>${parado(l)?`<span class="pill" style="--c:var(--vermelho)">parado ${dias(l.mov)}d</span>`:""}${l.origem==="Agente SDR"?`<span class="pill" style="--c:var(--lima)">agente</span>`:""}
+ <span style="margin-left:auto" class="m">${k(l.valor)}</span>${u?`<span class="av" style="width:22px;height:22px;font-size:9px" title="${esc(u.nome)}">${ini(u.nome)}</span>`:""}</div>
+ ${l.proximo?`<div class="m" style="margin-top:8px">→ ${esc(l.proximo)} ${l.data?"· "+dbr(l.data):""}</div>`:""}</div>`}
+function ligarArraste(){
+ document.querySelectorAll(".lc").forEach(c=>c.ondragstart=e=>e.dataTransfer.setData("id",c.dataset.id));
+ document.querySelectorAll(".col").forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add("sobre")};col.ondragleave=()=>col.classList.remove("sobre");
+  col.ondrop=e=>{e.preventDefault();moverEtapa(e.dataTransfer.getData("id"),col.dataset.etapa)}})}
+function moverEtapa(id,etapa){const l=D.leads.find(x=>x.id===id);if(!l||l.etapa===etapa)return render();
+ if(etapa==="Perdido"){const m=prompt("Motivo da perda:");if(m===null)return render();l.motivo=m}
+ l.hist.push({d:HOJE(),t:`Etapa: ${l.etapa} → ${etapa}`,por:EU.nome});l.etapa=etapa;l.mov=HOJE();
+ if(etapa==="Fechado"){l.fechado=HOJE();toast("Venda registrada! 🎉")}
+ if(etapa==="Reunião marcada"&&!D.eventos.some(e=>e.lead===id&&e.data>=HOJE())){salvar();return formEvento(null,{lead:id,titulo:"Reunião · "+l.nome})}
+ salvar()}
+
+/* ============ LEAD ============ */
+function formLead(id,nichoId,etapa){
+ const l=id?D.leads.find(x=>x.id===id):{nome:"",nicho:nichoId||UI.nicho,etapa:etapa||"Novo lead",valor:D.config.valorPadrao,origem:ORIGENS[0],canal:"WhatsApp oficial",dono:EU.id};
+ const n=nicho(l.nicho),o=(a,v)=>a.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+ abrirModal(`<h2>${id?"Editar lead":"Novo lead"}</h2><div class="ff">
+ <div><label>Nome do contato</label><input id="l_nome" value="${esc(l.nome)}"></div><div><label>Empresa</label><input id="l_empresa" value="${esc(l.empresa)}"></div>
+ <div><label>Nicho</label><select id="l_nicho" onchange="document.getElementById('l_etapa').innerHTML=nicho(this.value).etapas.map(e=>'<option>'+e+'</option>').join('')">${D.nichos.map(x=>`<option value="${x.id}" ${x.id===l.nicho?"selected":""}>${x.nome}</option>`).join("")}</select></div>
+ <div><label>Etapa</label><select id="l_etapa">${o(n.etapas,l.etapa)}</select></div>
+ <div><label>WhatsApp</label><input id="l_whats" value="${esc(l.whats)}" placeholder="47 9...."></div><div><label>Instagram</label><input id="l_insta" value="${esc(l.insta)}" placeholder="@"></div><div><label>LinkedIn (link)</label><input id="l_linkedin" value="${esc(l.linkedin)}"></div>
+ <div><label>Cidade</label><input id="l_cidade" value="${esc(l.cidade)}"></div><div><label>${esc(n.campo)}</label><input id="l_porte" value="${esc(l.porte)}"></div>
+ <div><label>Origem</label><select id="l_origem">${o(ORIGENS,l.origem)}</select></div><div><label>Canal principal</label><select id="l_canal">${o(CANAIS,l.canal)}</select></div>
+ <div><label>Valor (R$)</label><input id="l_valor" type="number" value="${l.valor||0}"></div>
+ <div><label>Responsável</label><select id="l_dono">${USUARIOS.map(u=>`<option value="${u.id}" ${u.id===l.dono?"selected":""}>${esc(u.nome)}</option>`).join("")}</select></div>
+ <div><label>Próximo passo</label><input id="l_proximo" value="${esc(l.proximo)}"></div><div><label>Data do próximo passo</label><input id="l_data" type="date" value="${esc(l.data)}"></div></div>
+ <label>Dor principal</label><textarea id="l_dor" rows="2">${esc(l.dor)}</textarea>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="l_decisor" style="width:auto" ${l.decisor?"checked":""}> Falando com quem decide</label>
+ <div class="acoes">${id?`<button class="btn s" style="margin-right:auto" onclick="abrirLead('${id}')">Voltar</button>`:""}<button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarLead('${id||""}')">Salvar</button></div>`)}
+function gravarLead(id){const g=k=>document.getElementById("l_"+k);if(!g("nome").value.trim())return toast("Coloca o nome");
+ let l=id&&D.leads.find(x=>x.id===id);if(!l){l={id:uid(),criado:HOJE(),mov:HOJE(),hist:[{d:HOJE(),t:"Lead criado",por:EU.nome}]};D.leads.push(l)}
+ const antes=l.etapa;for(const c of["nome","empresa","nicho","etapa","whats","insta","linkedin","cidade","porte","origem","canal","dono","proximo","data","dor"])l[c]=g(c).value.trim();
+ l.valor=Number(g("valor").value||0);l.decisor=g("decisor").checked;
+ if(antes&&antes!==l.etapa){l.hist.push({d:HOJE(),t:`Etapa: ${antes} → ${l.etapa}`,por:EU.nome});l.mov=HOJE();if(l.etapa==="Fechado")l.fechado=HOJE()}
+ if(l.proximo&&l.data&&!D.tarefas.some(t=>t.lead===l.id&&!t.feito&&t.titulo===l.proximo))D.tarefas.push({id:uid(),titulo:l.proximo,lead:l.id,data:l.data,tipo:"WhatsApp",dono:l.dono,feito:false});
+ fecharModal();salvar();toast("Lead salvo")}
+function abrirLead(id){const l=D.leads.find(x=>x.id===id),n=nicho(l.nicho),s=score(l),t=temp(s),wa=(l.whats||"").replace(/\D/g,"");
+ const ts=D.tarefas.filter(x=>x.lead===id&&!x.feito),evs=D.eventos.filter(e=>e.lead===id),cv=D.conversas.find(c=>c.lead===id);
+ abrirModal(`<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><h2>${esc(l.nome)}</h2><div class="m">${esc(l.empresa||"")} · ${n.nome} · ${esc(l.cidade||"")}</div></div><span class="score ${t[1]}" style="font-size:15px">${s} · ${t[0]}</span></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin:14px 0">${n.etapas.map(e=>`<button class="btn p ${e===l.etapa?"":"s"}" onclick="fecharModal();moverEtapa('${id}','${esc(e)}')">${e}</button>`).join("")}</div>
+ <div class="grade g3" style="gap:10px"><div class="mini"><b>Valor</b><span>${brl(l.valor)}</span></div><div class="mini" style="--c:var(--laranja)"><b>Origem</b><span>${esc(l.origem)}</span></div><div class="mini" style="--c:var(--lima)"><b>Responsável</b><span>${esc(usu(l.dono)?.nome||"—")}</span></div>
+ <div class="mini"><b>${esc(n.campo)}</b><span>${esc(l.porte||"—")}</span></div><div class="mini" style="--c:${parado(l)?"var(--vermelho)":"var(--verde)"}"><b>Saúde</b><span>${parado(l)?"Parado há "+dias(l.mov)+" dias":"Em dia"}</span></div><div class="mini" style="--c:#c8b6ff"><b>Chance</b><span>${Math.round(prob(l)*100)}%</span></div></div>
+ ${l.dor?`<label>Dor</label><div>${esc(l.dor)}</div>`:""}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${wa?`<a class="btn s p" target="_blank" href="https://wa.me/${wa.length<=11?"55"+wa:wa}">WhatsApp</a>`:""}${l.insta?`<a class="btn s p" target="_blank" href="https://instagram.com/${esc(l.insta.replace("@",""))}">Instagram</a>`:""}
+ <button class="btn s p" onclick="formTarefa(null,'${id}')">+ Tarefa</button><button class="btn s p" onclick="formEvento(null,{lead:'${id}',titulo:'Reunião · ${esc(l.nome).replace(/'/g,"")}'})">+ Reunião</button>
+ <button class="btn s p" onclick="colocarNoFunil('${id}')">Pôr numa cadência</button>${cv?`<button class="btn s p" onclick="fecharModal();UI.conv='${cv.id}';ir('agente')">Ver conversa</button>`:""}<button class="btn s p" onclick="formLead('${id}')">Editar</button></div>
+ ${ts.length||evs.length?`<label>Pendências</label>`+ts.map(x=>`<div class="m">☐ ${esc(x.titulo)} · ${dbr(x.data)}</div>`).join("")+evs.map(e=>`<div class="m">📅 ${esc(e.titulo)} · ${dbr(e.data)} ${e.hora}</div>`).join(""):""}
+ <label>Anotar</label><div style="display:flex;gap:8px"><input id="nota" placeholder="O que aconteceu? (fica no histórico)"><button class="btn" onclick="anotar('${id}')">Salvar</button></div>
+ <label>Histórico</label>${(l.hist||[]).slice().reverse().map(h=>`<div class="hist"><b>${dbr(h.d)}</b> · ${esc(h.t)} ${h.por?`<span class="m">— ${esc(h.por)}</span>`:""}</div>`).join("")}
+ <div class="acoes"><button class="btn s" style="margin-right:auto;color:var(--vermelho)" onclick="lixeira('${id}')">Lixeira</button><button class="btn" onclick="fecharModal()">Fechar</button></div>`)}
+function lixeira(id){if(!confirm("Mandar este lead para a lixeira?"))return;const l=D.leads.find(x=>x.id===id);(D.lixeira=D.lixeira||[]).push(l);D.leads=D.leads.filter(x=>x.id!==id);fecharModal();salvar()}
+function anotar(id){const v=$("#nota").value.trim();if(!v)return;const l=D.leads.find(x=>x.id===id);l.hist.push({d:HOJE(),t:v,por:EU.nome});salvar();abrirLead(id)}
+
+/* ============ CONTATOS ============ */
+function vContatos(){const b=UI.busca.toLowerCase();const L=meus(D.leads).filter(l=>!b||[l.nome,l.empresa,l.cidade,l.whats,l.insta].join(" ").toLowerCase().includes(b));
+ return `<div style="display:flex;gap:10px;margin-bottom:16px"><input placeholder="Buscar por nome, empresa, cidade, telefone…" value="${esc(UI.busca)}" oninput="UI.busca=this.value;clearTimeout(window._b);window._b=setTimeout(()=>{render();const i=document.querySelector('.prin input');i.focus();i.setSelectionRange(99,99)},250)"><button class="btn" onclick="formLead()">+ Lead</button><button class="btn s esc-cel" onclick="exportar()">Exportar CSV</button></div>
+ <div class="card" style="padding:8px;overflow:auto"><table><tr><th>Contato</th><th class="esc-cel">Nicho</th><th>Etapa</th><th class="esc-cel">Origem</th><th class="esc-cel">Responsável</th><th style="text-align:right">Nota</th></tr>
+ ${L.sort((a,b)=>score(b)-score(a)).map(l=>{const s=score(l);return `<tr class="cl" onclick="abrirLead('${l.id}')"><td><b>${esc(l.nome)}</b><div class="m">${esc(l.empresa||"")} ${l.cidade?"· "+esc(l.cidade):""}</div></td>
+ <td class="esc-cel"><span class="pill" style="--c:${nicho(l.nicho).cor}">${nicho(l.nicho).nome}</span></td><td>${esc(l.etapa)}</td><td class="esc-cel m">${esc(l.origem)}</td><td class="esc-cel m">${esc(usu(l.dono)?.nome||"")}</td><td style="text-align:right"><span class="score ${temp(s)[1]}">${s}</span></td></tr>`}).join("")||`<tr><td colspan="6" class="vazio">Nenhum contato</td></tr>`}</table></div>`}
+function exportar(){const c=["nome","empresa","nicho","etapa","valor","whats","insta","cidade","origem"];const csv=[c.join(";")].concat(meus(D.leads).map(l=>c.map(x=>String(l[x]??"").replace(/;/g,",")).join(";"))).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"}));a.download="vyse-crm-leads.csv";a.click()}
+function buscaGlobal(){UI.busca="";ir("contatos");setTimeout(()=>$(".prin input")?.focus(),50)}
+
+/* ============ TAREFAS ============ */
+function vTarefas(){const h=HOJE(),f=UI.tarefaFiltro;let T=meus(D.tarefas);
+ const grupos={hoje:T.filter(t=>!t.feito&&t.data<=h),semana:T.filter(t=>!t.feito&&t.data>h&&dias(h,t.data)<=7),todas:T.filter(t=>!t.feito),feitas:T.filter(t=>t.feito).slice(-40).reverse()};
+ const lista=grupos[f].sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+ return `<div class="tab">${[["hoje","Hoje e atrasadas"],["semana","Próximos 7 dias"],["todas","Todas abertas"],["feitas","Feitas"]].map(([k2,t])=>`<button class="${f===k2?"on":""}" onclick="UI.tarefaFiltro='${k2}';render()">${t} · ${grupos[k2].length}</button>`).join("")}<button class="btn" style="margin-left:auto" onclick="formTarefa()">+ Tarefa</button></div>
+ <div class="card" style="padding:8px">${lista.map(t=>{const l=D.leads.find(x=>x.id===t.lead);return `<div style="display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--borda)">
+ <button onclick="feito('${t.id}')" style="width:24px;height:24px;border-radius:50%;border:2px solid ${t.feito?"var(--verde)":"var(--borda2)"};background:${t.feito?"var(--verde)":"none"};cursor:pointer;flex:none"></button>
+ <div style="flex:1;min-width:0;cursor:pointer" onclick="${l?`abrirLead('${l.id}')`:`formTarefa('${t.id}')`}"><b style="${t.feito?"text-decoration:line-through;opacity:.5":""}">${esc(t.titulo)}</b><div class="m">${l?esc(l.nome)+" · "+esc(l.empresa||""):"Sem lead"} ${t.auto?" · automática":""}</div></div>
+ <span class="pill" style="--c:var(--azul)">${esc(t.tipo)}</span><span class="m" style="${!t.feito&&t.data<h?"color:var(--vermelho)":""};min-width:70px;text-align:right">${t.data===h?"hoje":dbr(t.data)} ${t.hora||""}</span><span class="av esc-cel" style="width:26px;height:26px;font-size:10px">${ini(usu(t.dono)?.nome)}</span></div>`}).join("")||`<div class="vazio">Nada aqui. ${f==="hoje"?"Bora prospectar 👊":""}</div>`}</div>`}
+function feito(id){const t=D.tarefas.find(x=>x.id===id);t.feito=!t.feito;if(t.feito&&t.lead){const l=D.leads.find(x=>x.id===t.lead);l&&l.hist.push({d:HOJE(),t:"Feito: "+t.titulo,por:EU.nome})}salvar()}
+function formTarefa(id,lead){const t=id?D.tarefas.find(x=>x.id===id):{titulo:"",lead:lead||"",data:HOJE(),hora:"",tipo:"WhatsApp",dono:EU.id};
+ abrirModal(`<h2>${id?"Editar tarefa":"Nova tarefa"}</h2><label>O que fazer</label><input id="t_titulo" value="${esc(t.titulo)}">
+ <div class="ff"><div><label>Lead</label><select id="t_lead"><option value="">—</option>${meus(D.leads).map(l=>`<option value="${l.id}" ${l.id===t.lead?"selected":""}>${esc(l.nome)} · ${esc(l.empresa||"")}</option>`).join("")}</select></div>
+ <div><label>Tipo</label><select id="t_tipo">${CANAIS.map(c=>`<option ${c===t.tipo?"selected":""}>${c}</option>`).join("")}</select></div>
+ <div><label>Data</label><input type="date" id="t_data" value="${t.data}"></div><div><label>Hora</label><input type="time" id="t_hora" value="${t.hora||""}"></div>
+ <div><label>Responsável</label><select id="t_dono">${USUARIOS.map(u=>`<option value="${u.id}" ${u.id===t.dono?"selected":""}>${esc(u.nome)}</option>`).join("")}</select></div></div>
+ <div class="acoes">${id?`<button class="btn s" style="margin-right:auto" onclick="D.tarefas=D.tarefas.filter(x=>x.id!=='${id}');fecharModal();salvar()">Remover</button>`:""}<button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarTarefa('${id||""}')">Salvar</button></div>`)}
+function gravarTarefa(id){const g=k=>document.getElementById("t_"+k).value;if(!g("titulo").trim())return toast("Escreve a tarefa");
+ let t=id&&D.tarefas.find(x=>x.id===id);if(!t){t={id:uid(),feito:false};D.tarefas.push(t)}for(const c of["titulo","lead","tipo","data","hora","dono"])t[c]=g(c);fecharModal();salvar();toast("Tarefa salva")}
+
+/* ============ AGENDA ============ */
+const COR_EV={"Tony":"#fbc285","Agente SDR":"#dcefb6","Vendedor":"#d3e8f1"};
+function vAgenda(){const r=new Date(UI.calRef),m=UI.calModo;
+ const titulo=m==="mes"?r.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"Semana de "+(()=>{const s=inicioSemana(r);return s.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})})();
+ return `<div class="tab"><button onclick="moverCal(-1)">‹</button><button onclick="UI.calRef=new Date();render()">Hoje</button><button onclick="moverCal(1)">›</button>
+ <b style="align-self:center;margin:0 10px;font-size:16px;text-transform:capitalize">${titulo}</b>
+ <button class="${m==="mes"?"on":""}" style="margin-left:auto" onclick="UI.calModo='mes';render()">Mês</button><button class="${m==="sem"?"on":""}" onclick="UI.calModo='sem';render()">Semana</button><button class="btn" onclick="formEvento()">+ Reunião</button></div>
+ <div class="m" style="margin-bottom:12px"><span style="color:${COR_EV.Tony}">●</span> marcada pelo Tony &nbsp; <span style="color:${COR_EV["Agente SDR"]}">●</span> marcada pelo agente &nbsp; <span style="color:${COR_EV.Vendedor}">●</span> vendedor · ${D.conexoes.find(c=>c.id==="gcal").status==="conectado"?"sincronizada com o Google":"Google Agenda ainda não conectada"}</div>
+ ${m==="mes"?calMes(r):calSem(r)}`}
+function inicioSemana(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x}
+function moverCal(n){const r=new Date(UI.calRef);UI.calModo==="mes"?r.setMonth(r.getMonth()+n):r.setDate(r.getDate()+7*n);UI.calRef=r;render()}
+function evsDia(d){return D.eventos.filter(e=>e.data===d&&(EU.papel!=="Vendedor"||e.dono===EU.id)).sort((a,b)=>a.hora.localeCompare(b.hora))}
+function calMes(r){const p=new Date(r.getFullYear(),r.getMonth(),1),ini0=inicioSemana(p),h=HOJE();
+ let o=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(d=>`<div class="cab">${d}</div>`).join("");
+ for(let i=0;i<42;i++){const d=new Date(ini0);d.setDate(d.getDate()+i);const s=iso(d);
+  o+=`<div class="d ${d.getMonth()!==r.getMonth()?"fora":""} ${s===h?"hj":""}" onclick="formEvento(null,{data:'${s}'})"><span class="dn">${d.getDate()}</span>${evsDia(s).map(e=>`<div class="ev" style="--c:${COR_EV[e.quem]||"#d3e8f1"}" onclick="event.stopPropagation();formEvento('${e.id}')">${e.hora} ${esc(e.titulo)}</div>`).join("")}</div>`}
+ return `<div class="cal">${o}</div>`}
+function calSem(r){const s0=inicioSemana(r),ds=[...Array(7)].map((_,i)=>{const d=new Date(s0);d.setDate(d.getDate()+i);return d});const hs=[...Array(13)].map((_,i)=>i+7);
+ let o=`<div class="sc" style="border-left:0"></div>`+ds.map(d=>`<div class="sc" style="${iso(d)===HOJE()?"color:var(--azul);font-weight:800":""}">${d.toLocaleDateString("pt-BR",{weekday:"short"})} ${d.getDate()}</div>`).join("");
+ for(const h of hs){o+=`<div class="hl">${String(h).padStart(2,"0")}:00</div>`;for(const d of ds){const s=iso(d);const ev=evsDia(s).filter(e=>+e.hora.slice(0,2)===h);
+  o+=`<div class="h" onclick="formEvento(null,{data:'${s}',hora:'${String(h).padStart(2,"0")}:00'})">${ev.map(e=>`<div class="evb" style="--c:${COR_EV[e.quem]||"#d3e8f1"};height:${Math.max(40,(e.dur||45)/60*46-4)}px" onclick="event.stopPropagation();formEvento('${e.id}')">${e.hora} ${esc(e.titulo)}</div>`).join("")}</div>`}}
+ return `<div style="overflow:auto"><div class="sem" style="min-width:640px">${o}</div></div>`}
+function livre(data,hora,ignora){return !D.eventos.some(e=>e.id!==ignora&&e.data===data&&e.hora===hora)}
+function formEvento(id,pre={}){const e=id?D.eventos.find(x=>x.id===id):{titulo:"Reunião",data:HOJE(),hora:"10:00",dur:D.config.duracao,quem:"Tony",tipo:"Diagnóstico",local:"Google Meet",lead:"",dono:EU.id,...pre};
+ abrirModal(`<h2>${id?"Reunião":"Nova reunião"}</h2><label>Título</label><input id="e_titulo" value="${esc(e.titulo)}">
+ <div class="ff"><div><label>Data</label><input type="date" id="e_data" value="${e.data}"></div><div><label>Hora</label><input type="time" id="e_hora" value="${e.hora}"></div>
+ <div><label>Duração (min)</label><input type="number" id="e_dur" value="${e.dur}"></div><div><label>Tipo</label><select id="e_tipo">${["Diagnóstico","Apresentação","Proposta","Fechamento","Implementação"].map(x=>`<option ${x===e.tipo?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>Lead</label><select id="e_lead"><option value="">—</option>${D.leads.map(l=>`<option value="${l.id}" ${l.id===e.lead?"selected":""}>${esc(l.nome)} · ${esc(l.empresa||"")}</option>`).join("")}</select></div>
+ <div><label>Marcada por</label><select id="e_quem">${Object.keys(COR_EV).map(x=>`<option ${x===e.quem?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label>Local / link</label><input id="e_local" value="${esc(e.local)}"></div><div><label>Com quem (equipe)</label><select id="e_dono">${USUARIOS.map(u=>`<option value="${u.id}" ${u.id===e.dono?"selected":""}>${esc(u.nome)}</option>`).join("")}</select></div></div>
+ <label>Resumo para a reunião</label><textarea id="e_resumo" rows="3">${esc(e.resumo)}</textarea>
+ <div class="acoes">${id?`<button class="btn s" style="margin-right:auto" onclick="D.eventos=D.eventos.filter(x=>x.id!=='${id}');fecharModal();salvar()">Cancelar reunião</button>`:""}<button class="btn s" onclick="fecharModal()">Fechar</button><button class="btn" onclick="gravarEvento('${id||""}')">Salvar</button></div>`)}
+function gravarEvento(id){const g=k=>document.getElementById("e_"+k).value;
+ if(!livre(g("data"),g("hora"),id)&&!confirm("Já tem reunião nesse horário. Marcar mesmo assim?"))return;
+ let e=id&&D.eventos.find(x=>x.id===id);if(!e){e={id:uid(),criado:HOJE()};D.eventos.push(e)}
+ for(const c of["titulo","data","hora","tipo","lead","quem","local","dono","resumo"])e[c]=g(c);e.dur=+g("dur");
+ const l=D.leads.find(x=>x.id===e.lead);if(l&&!id){l.hist.push({d:HOJE(),t:`Reunião marcada para ${dbr(e.data)} ${e.hora}`,por:e.quem});
+  const n=nicho(l.nicho);if(n.etapas.indexOf(l.etapa)<n.etapas.indexOf("Reunião marcada")){l.etapa="Reunião marcada";l.mov=HOJE()}}
+ fecharModal();salvar();toast("Reunião salva")}
+
+/* ============ FUNIS DE PROSPECÇÃO (cadências) ============ */
+function vFunis(){
+ return `<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center"><div class="m" style="flex:1">Cada funil é uma estratégia de prospecção: uma sequência de passos com prazo. Ao pôr um lead no funil, o CRM cria as tarefas sozinho e mede quanto cada estratégia converte.</div><button class="btn" onclick="formFunil()">+ Funil</button></div>
+ <div class="grade g2">${D.funis.map(f=>{const L=D.leads.filter(l=>l.funil===f.id),reu=L.filter(l=>nicho(l.nicho).etapas.indexOf(l.etapa)>=2&&l.etapa!=="Perdido").length,fec=L.filter(l=>l.etapa==="Fechado").length;
+ return `<div class="card"><div class="ct"><div style="flex:1"><h3>${esc(f.nome)}</h3><div class="sub">${esc(f.obj||"")}</div></div><button class="lig ${f.ativo?"on":""}" onclick="event.stopPropagation();D.funis.find(x=>x.id==='${f.id}').ativo=!${f.ativo};salvar()"></button></div>
+ <div style="display:flex;gap:6px;margin-bottom:12px"><span class="pill" style="--c:${nicho(f.nicho).cor}">${nicho(f.nicho).nome}</span><span class="pill">${f.passos.length} passos · ${f.passos.at(-1)?.dia||0} dias</span></div>
+ <div class="grade g3" style="gap:8px"><div class="mini"><b>Leads</b><span>${L.length}</span></div><div class="mini" style="--c:var(--laranja)"><b>Reunião</b><span>${L.length?Math.round(reu/L.length*100):0}%</span></div><div class="mini" style="--c:var(--verde)"><b>Fechou</b><span>${fec}</span></div></div>
+ <div style="margin-top:14px">${f.passos.map(p=>`<div class="hist"><b>Dia ${p.dia}</b> · ${esc(p.canal)} — ${esc(p.texto)}</div>`).join("")}</div>
+ <div class="acoes"><button class="btn s p" onclick="formFunil('${f.id}')">Editar</button></div></div>`}).join("")}</div>`}
+function formFunil(id){const f=id?D.funis.find(x=>x.id===id):{nome:"",nicho:UI.nicho,obj:"",ativo:true,passos:[{dia:0,canal:"WhatsApp não oficial",texto:""}]};UI.funil=JSON.parse(JSON.stringify(f));UI.funil.id=id||"";desenhaFunil()}
+function desenhaFunil(){const f=UI.funil;abrirModal(`<h2>${f.id?"Editar funil":"Novo funil de prospecção"}</h2>
+ <div class="ff"><div><label>Nome</label><input value="${esc(f.nome)}" oninput="UI.funil.nome=this.value"></div><div><label>Nicho</label><select onchange="UI.funil.nicho=this.value">${D.nichos.map(n=>`<option value="${n.id}" ${n.id===f.nicho?"selected":""}>${n.nome}</option>`).join("")}</select></div></div>
+ <label>Objetivo / tese</label><input value="${esc(f.obj)}" oninput="UI.funil.obj=this.value">
+ <label>Passos (use {nome} e {empresa} no texto)</label>${f.passos.map((p,i)=>`<div style="display:grid;grid-template-columns:70px 170px 1fr 34px;gap:6px;margin-bottom:6px">
+ <input type="number" value="${p.dia}" title="Dia" oninput="UI.funil.passos[${i}].dia=+this.value"><select onchange="UI.funil.passos[${i}].canal=this.value">${CANAIS.map(c=>`<option ${c===p.canal?"selected":""}>${c}</option>`).join("")}</select>
+ <input value="${esc(p.texto)}" oninput="UI.funil.passos[${i}].texto=this.value"><button class="btn s p" onclick="UI.funil.passos.splice(${i},1);desenhaFunil()">×</button></div>`).join("")}
+ <button class="btn s p" onclick="UI.funil.passos.push({dia:(UI.funil.passos.at(-1)?.dia||0)+2,canal:'WhatsApp não oficial',texto:''});desenhaFunil()">+ passo</button>
+ <div class="acoes">${f.id?`<button class="btn s" style="margin-right:auto" onclick="D.funis=D.funis.filter(x=>x.id!=='${f.id}');fecharModal();salvar()">Remover</button>`:""}<button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarFunil()">Salvar</button></div>`)}
+function gravarFunil(){const f=UI.funil;if(!f.nome)return toast("Dá um nome");if(f.id){Object.assign(D.funis.find(x=>x.id===f.id),f)}else{f.id=uid();D.funis.push(f)}fecharModal();salvar()}
+function colocarNoFunil(id){abrirModal(`<h2>Pôr numa cadência</h2><p class="m">As tarefas de cada passo são criadas na agenda do responsável.</p>${D.funis.filter(f=>f.ativo).map(f=>`<button class="btn s" style="width:100%;margin-top:8px;text-align:left" onclick="aplicarFunil('${id}','${f.id}')">${esc(f.nome)} <span class="m">· ${f.passos.length} passos</span></button>`).join("")}<div class="acoes"><button class="btn s" onclick="abrirLead('${id}')">Voltar</button></div>`)}
+function aplicarFunil(lid,fid){const l=D.leads.find(x=>x.id===lid),f=D.funis.find(x=>x.id===fid);l.funil=fid;
+ for(const p of f.passos){const d=new Date();d.setDate(d.getDate()+p.dia);D.tarefas.push({id:uid(),titulo:p.texto.replace("{nome}",l.nome).replace("{empresa}",l.empresa||"tua empresa"),lead:lid,data:iso(d),tipo:p.canal,dono:l.dono||EU.id,feito:false,auto:"cadencia"})}
+ l.hist.push({d:HOJE(),t:"Entrou na cadência: "+f.nome,por:EU.nome});salvar();abrirLead(lid);toast(f.passos.length+" tarefas criadas")}
+
+/* ============ AGENTE SDR ============ */
+function vAgente(){const ag=D.automacoes.find(a=>a.id==="g1"),cs=D.conversas,c=cs.find(x=>x.id===UI.conv)||cs[0],mes=HOJE().slice(0,7);
+ const marc=D.eventos.filter(e=>e.quem==="Agente SDR"&&(e.criado||"").startsWith(mes)).length;
+ return `<div class="grade g4" style="margin-bottom:18px">
+ <div class="card mini" style="--c:${ag.ativo?"var(--verde)":"var(--cinza)"}"><b>${esc(ag.nome)}</b><span style="display:flex;align-items:center;gap:8px">${ag.ativo?"Trabalhando":"Desligado"}<button class="lig ${ag.ativo?"on":""}" style="margin-left:auto" onclick="D.automacoes.find(a=>a.id==='g1').ativo=!${ag.ativo};salvar()"></button></span></div>
+ <div class="card mini" style="--c:var(--azul)"><b>Conversas</b><span style="font-size:20px;font-weight:800">${cs.length}</span></div>
+ <div class="card mini" style="--c:var(--laranja)"><b>Reuniões marcadas no mês</b><span style="font-size:20px;font-weight:800">${marc}</span></div>
+ <div class="card mini" style="--c:var(--lima)"><b>Esperando o Tony</b><span style="font-size:20px;font-weight:800">${cs.filter(x=>x.status==="humano").length}</span></div></div>
+ <div class="aviso">O agente atende por aqui quando o <b>WhatsApp oficial</b> e a <b>IA do agente</b> estiverem ligados em Conexões. Até lá dá para registrar e simular conversas, e tudo o que ele fizer cai nos pipelines e na agenda.</div>
+ <div class="chat"><div class="conv"><div style="padding:12px"><button class="btn s p" style="width:100%" onclick="novaConversa()">+ Conversa de teste</button></div>
+ ${cs.map(x=>{const l=D.leads.find(y=>y.id===x.lead);return `<div class="c ${c&&x.id===c.id?"on":""}" onclick="UI.conv='${x.id}';render()"><div style="display:flex;gap:6px"><b style="flex:1">${esc(l?.nome||"Lead")}</b><span class="pill" style="--c:${x.status==="humano"?"var(--laranja)":x.status==="marcou"?"var(--verde)":"var(--azul)"}">${{agente:"agente",humano:"contigo",marcou:"marcou"}[x.status]}</span></div><div class="m">${esc(x.canal)} · ${esc((x.msgs.at(-1)?.t||"").slice(0,40))}</div></div>`}).join("")||`<div class="vazio">Sem conversas ainda</div>`}</div>
+ <div class="msgs">${c?`<div style="padding:12px 16px;border-bottom:1px solid var(--borda);display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(D.leads.find(y=>y.id===c.lead)?.nome||"")}</b>
+ <button class="btn s p" onclick="abrirLead('${c.lead}')">Ver lead</button>${c.status!=="humano"?`<button class="btn l p" onclick="assumir('${c.id}')">Assumir conversa</button>`:`<button class="btn s p" onclick="devolver('${c.id}')">Devolver ao agente</button>`}<button class="btn p" onclick="formEvento(null,{lead:'${c.lead}',quem:'Agente SDR',titulo:'Reunião · ${esc(D.leads.find(y=>y.id===c.lead)?.nome||"").replace(/'/g,"")}'})">Marcar reunião</button></div>
+ <div class="lista">${c.msgs.map(m=>`<div class="bl ${m.de}">${esc(m.t)}<small>${{ele:"lead",ag:"agente",eu:EU.nome}[m.de]} · ${m.h}</small></div>`).join("")}</div>
+ <div class="envio"><select id="de" style="width:120px"><option value="ele">Lead</option><option value="${c.status==="humano"?"eu":"ag"}">${c.status==="humano"?"Eu":"Agente"}</option></select><input id="txt" placeholder="Escrever mensagem…" onkeydown="event.key==='Enter'&&enviar('${c.id}')"><button class="btn" onclick="enviar('${c.id}')">Enviar</button></div>`:`<div class="vazio" style="margin:auto">Selecione uma conversa</div>`}</div></div>
+ <div class="card" style="margin-top:18px"><div class="ct"><h3>Como o agente trabalha</h3></div><div class="m" style="line-height:1.7">${esc(ag.funcao)}<br>Canais: ${ag.canais.join(", ")} · Marca só nos horários livres entre ${D.config.inicio} e ${D.config.fim}, reuniões de ${D.config.duracao} min · Quando o lead pede gente ou o Tony responde, ele sai da conversa.</div></div>`}
+function novaConversa(){abrirModal(`<h2>Conversa de teste</h2><label>Lead</label><select id="cv_l">${D.leads.map(l=>`<option value="${l.id}">${esc(l.nome)} · ${esc(l.empresa||"")}</option>`).join("")}<option value="novo">+ Lead novo</option></select>
+ <label>Canal</label><select id="cv_c">${["WhatsApp oficial","Instagram","Messenger","WhatsApp não oficial"].map(c=>`<option>${c}</option>`).join("")}</select>
+ <div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="criarConversa()">Criar</button></div>`)}
+function criarConversa(){let lid=$("#cv_l").value;if(lid==="novo"){const l={id:uid(),nome:"Lead do agente",nicho:UI.nicho,etapa:"Novo lead",valor:D.config.valorPadrao,origem:"Agente SDR",canal:$("#cv_c").value,dono:EU.id,criado:HOJE(),mov:HOJE(),hist:[{d:HOJE(),t:"Lead criado pelo agente",por:"Agente SDR"}]};D.leads.push(l);lid=l.id}
+ const c={id:uid(),lead:lid,canal:$("#cv_c").value,status:"agente",msgs:[{de:"ag",t:"Oi! Eu sou a IA do Tony, do Grupo Vyse, e esta conversa já é o teste. Como é teu nome e qual é a tua empresa?",h:hora()}]};
+ D.conversas.unshift(c);UI.conv=c.id;fecharModal();salvar()}
+const hora=()=>new Date().toTimeString().slice(0,5);
+function enviar(id){const t=$("#txt").value.trim();if(!t)return;const c=D.conversas.find(x=>x.id===id);c.msgs.push({de:$("#de").value,t,h:hora()});salvar()}
+function assumir(id){const c=D.conversas.find(x=>x.id===id);c.status="humano";c.msgs.push({de:"eu",t:"(Tony assumiu a conversa)",h:hora()});salvar()}
+function devolver(id){D.conversas.find(x=>x.id===id).status="agente";salvar()}
+
+/* ============ IA SOCIAL SELLING ============ */
+const TOQUES=[["curtir","Curtir posts","❤"],["comentar","Comentar com valor","💬"],["story","Responder stories","◎"],["conectar","Seguir / conectar","＋"],["dm","Mandar DM","✉"]];
+function socDia(){const h=HOJE();D.social.feitos[h]=D.social.feitos[h]||{curtir:0,comentar:0,story:0,conectar:0,dm:0,leads:[]};return D.social.feitos[h]}
+function alvosSocial(){const f=socDia();return D.leads.filter(l=>!ehFim(l.etapa)&&(l.insta||l.linkedin)).map(l=>({l,s:score(l)})).sort((a,b)=>b.s-a.s).filter(x=>!f.leads.includes(x.l.id)).slice(0,12)}
+function sequencia(){let n=0;const d=new Date();for(;;){const k2=iso(d),f=D.social.feitos[k2];if(!f||!TOQUES.some(([t])=>f[t]>0)){if(n===0&&k2===HOJE()){d.setDate(d.getDate()-1);continue}break}n++;d.setDate(d.getDate()-1)}return n}
+function vSocial(){const S=D.social,f=socDia(),tot=TOQUES.reduce((s,[t])=>s+S.metas[t],0),feito=TOQUES.reduce((s,[t])=>s+Math.min(f[t],S.metas[t]),0);
+ const sem=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const x=S.feitos[iso(d)]||{};return TOQUES.reduce((s,[t])=>s+(x[t]||0),0)});
+ const viraram=D.leads.filter(l=>(l.hist||[]).some(h=>/Social Selling/.test(h.t))&&nicho(l.nicho).etapas.indexOf(l.etapa)>=2&&l.etapa!=="Perdido").length;
+ return `<div class="grade g4" style="margin-bottom:18px">
+ <div class="card mini" style="--c:${S.ativo?"var(--verde)":"var(--cinza)"}"><b>IA de Social Selling</b><span style="display:flex;align-items:center;gap:8px">${S.ativo?"Na rotina":"Desligada"}<button class="lig ${S.ativo?"on":""}" style="margin-left:auto" onclick="D.social.ativo=!D.social.ativo;salvar()"></button></span></div>
+ <div class="card mini" style="--c:var(--azul)"><b>Rotina de hoje</b><span style="font-size:20px;font-weight:800">${Math.round(feito/tot*100)}% <small class="m">${feito}/${tot} toques</small></span></div>
+ <div class="card mini" style="--c:var(--laranja)"><b>Sequência</b><span style="font-size:20px;font-weight:800">${sequencia()} dia${sequencia()===1?"":"s"}</span></div>
+ <div class="card mini" style="--c:var(--lima)"><b>Viraram reunião</b><span style="font-size:20px;font-weight:800">${viraram}</span></div></div>
+ <div class="grade g-dash"><div class="grade" style="align-content:start">
+ <div class="card"><div class="ct"><div style="flex:1"><h3>Rotina do dia</h3><div class="sub">15 a 20 minutos. Toca no + a cada toque feito.</div></div></div>
+ ${TOQUES.map(([t,n,ic])=>{const v=f[t],m=S.metas[t],pc=Math.min(100,v/m*100);return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--borda)"><span style="width:26px;text-align:center;font-size:16px">${ic}</span>
+ <div style="flex:1"><div style="display:flex"><b style="flex:1">${n}</b><span class="m">${v}/${m}</span></div><div style="height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:6px"><div style="height:6px;border-radius:9px;width:${pc}%;background:${pc>=100?"var(--verde)":"var(--azul)"}"></div></div></div>
+ <button class="btn s p" onclick="socMais('${t}',-1)">−</button><button class="btn p" onclick="socMais('${t}',1)">+</button></div>`}).join("")}</div>
+ <div class="card"><div class="ct"><div style="flex:1"><h3>Quem tocar hoje</h3><div class="sub">Leads com Instagram ou LinkedIn, dos mais quentes. Abre o perfil, comenta com o modelo e marca como feito.</div></div></div>
+ ${alvosSocial().map(({l,s})=>`<div style="display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--borda)"><span class="score ${temp(s)[1]}">${s}</span>
+ <div style="flex:1;min-width:0"><b>${esc(l.nome)}</b> <span class="m">· ${esc(l.empresa||"")}</span><div class="m">${nicho(l.nicho).nome} · ${esc(l.etapa)}</div></div>
+ ${l.insta?`<a class="btn s p" target="_blank" href="https://instagram.com/${esc(l.insta.replace("@",""))}">Instagram</a>`:""}${l.linkedin?`<a class="btn s p" target="_blank" href="${esc(l.linkedin)}">LinkedIn</a>`:""}
+ <button class="btn s p" onclick="copiarModelo('${l.id}')">Copiar comentário</button><button class="btn p" onclick="socTocou('${l.id}')">Feito</button></div>`).join("")||`<div class="vazio">Ninguém com Instagram ou LinkedIn em aberto. Coloca o @ nos leads, ou aprova achados do Caçador.</div>`}</div></div>
+ <div class="grade" style="align-content:start">
+ <div class="card"><div class="ct"><h3>Últimos 7 dias</h3></div>${linhaG(sem,[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return String(d.getDate())}))}</div>
+ <div class="card"><div class="ct"><h3>Metas por dia</h3></div><div class="ff">${TOQUES.map(([t,n])=>`<div><label>${n}</label><input type="number" value="${S.metas[t]}" onchange="D.social.metas['${t}']=+this.value;salvar()"></div>`).join("")}</div>
+ <label>Redes</label><div style="display:flex;gap:6px">${S.redes.map((r,i)=>`<button class="btn p ${r.ativo?"":"s"}" onclick="D.social.redes[${i}].ativo=!D.social.redes[${i}].ativo;salvar()">${r.nome}</button>`).join("")}</div></div>
+ <div class="card"><div class="ct"><h3>Modelos de comentário por nicho</h3></div>${D.nichos.map(n=>`<label style="color:${n.cor}">${n.nome}</label><textarea rows="2" onchange="D.social.modelos['${n.id}']=this.value;salvar()">${esc(S.modelos[n.id]||"")}</textarea>`).join("")}
+ <p class="m" style="margin-top:10px">Use {nome} e {empresa}. Para um comentário sob medida para o post, pede no botão Claude.</p></div>
+ <div class="aviso">Com a IA ligada e o Instagram conectado, ela faz sozinha a parte permitida pela Meta: responde comentários e DMs de quem interagiu com a Vyse e põe quem engajou no Caçador. Curtir e comentar no perfil dos outros fica contigo, que é o que mantém a conta segura.</div></div></div>`}
+function socMais(t,n){const f=socDia();f[t]=Math.max(0,f[t]+n);salvar()}
+function socTocou(id){const f=socDia(),l=D.leads.find(x=>x.id===id);f.leads.push(id);f.comentar++;f.curtir++;l.hist.push({d:HOJE(),t:"Social Selling: curtiu e comentou no perfil",por:EU.nome});salvar()}
+function copiarModelo(id){const l=D.leads.find(x=>x.id===id),t=(D.social.modelos[l.nicho]||"").replaceAll("{nome}",(l.nome||"").split(" ")[0]).replaceAll("{empresa}",l.empresa||"");navigator.clipboard.writeText(t).then(()=>toast("Comentário copiado"))}
+
+/* ============ CLAUDE (permissões) ============ */
+const PERMS=[["ler","Ler o CRM","Ver leads, pipelines, tarefas, agenda e conversas para montar o resumo do dia e responder perguntas."],
+ ["criar_leads","Criar leads","Cadastrar leads novos nos pipelines dos nichos."],["mover_etapas","Mover etapas","Andar com o lead no funil (inclusive marcar Fechado ou Perdido)."],
+ ["anotar","Anotar e organizar","Escrever no histórico do lead e definir o próximo passo."],["tarefas","Tarefas","Criar e concluir tarefas de vendas."],
+ ["agenda","Agenda","Marcar reuniões nos horários livres."],["cacador","Caçador de leads","Pôr empresas encontradas na fila do caçador (tu aprovas)."]];
+function vClaude(){D.claude=D.claude||{};const P=k=>D.claude[k]!==false;
+ const acoes=D.leads.flatMap(l=>(l.hist||[]).filter(h=>h.por==="Claude").map(h=>({...h,lead:l.nome}))).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,30);
+ return `<div class="grade g-dash"><div class="card"><div class="ct"><div style="flex:1"><h3>Onde o Claude pode mexer</h3><div class="sub">Vale para o Claude Code e o Claude Desktop ligados a este CRM. Desligou, ele só avisa que não tem permissão.</div></div></div>
+ ${PERMS.map(([k,t,d])=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--borda)"><div style="flex:1"><b>${t}</b><div class="m">${d}</div></div><button class="lig ${P(k)?"on":""}" onclick="D.claude['${k}']=${!P(k)};salvar()"></button></div>`).join("")}</div>
+ <div class="card claro"><div class="ct"><h3>O que o Claude fez</h3></div>${acoes.map(a=>`<div class="hist"><b>${dbr(a.d)}</b> · ${esc(a.lead)} — ${esc(a.t)}</div>`).join("")||`<div class="vazio">Nada ainda</div>`}</div></div>`}
+
+/* ============ CAÇADOR DE LEADS ============ */
+function vCacador(){const C=D.cacador,h=HOJE(),fila=C.achados.filter(a=>a.status==="fila"),hoje=C.achados.filter(a=>a.d===h);
+ const aprov=C.achados.filter(a=>a.status==="aprovado"),dosCac=D.leads.filter(l=>l.cacador),reu=dosCac.filter(l=>nicho(l.nicho).etapas.indexOf(l.etapa)>=2&&l.etapa!=="Perdido").length;
+ return `<div class="grade g4" style="margin-bottom:18px">
+ <div class="card mini" style="--c:${C.ativo?"var(--verde)":"var(--cinza)"}"><b>Caçador</b><span style="display:flex;align-items:center;gap:8px">${C.ativo?"Caçando":"Desligado"}<button class="lig ${C.ativo?"on":""}" style="margin-left:auto" onclick="D.cacador.ativo=!D.cacador.ativo;salvar()"></button></span></div>
+ <div class="card mini" style="--c:var(--azul)"><b>Achados hoje</b><span style="font-size:20px;font-weight:800">${hoje.length} <small class="m">/ ${C.limiteDia}</small></span></div>
+ <div class="card mini" style="--c:var(--laranja)"><b>Esperando tua aprovação</b><span style="font-size:20px;font-weight:800">${fila.length}</span></div>
+ <div class="card mini" style="--c:var(--lima)"><b>Viraram reunião</b><span style="font-size:20px;font-weight:800">${dosCac.length?Math.round(reu/dosCac.length*100):0}% <small class="m">de ${dosCac.length}</small></span></div></div>
+ <div class="grade g-dash">
+ <div class="card"><div class="ct"><div style="flex:1"><h3>Fila de achados</h3><div class="sub">Empresas que o caçador encontrou. Aprovou: vira lead no nicho certo e entra na cadência.</div></div><button class="btn p" onclick="formAchado()">+ Achado manual</button></div>
+ ${fila.length?`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn s p" onclick="aprovarTodos()">Aprovar todos (${fila.length})</button></div>`:""}
+ ${fila.sort((a,b)=>b.nota-a.nota).map(a=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--borda)">
+ <span class="score ${temp(a.nota)[1]}">${a.nota}</span><div style="flex:1;min-width:0"><b>${esc(a.empresa)}</b> <span class="m">· ${esc(a.cidade)}</span>
+ <div class="m"><span class="pill" style="--c:${nicho(a.nicho).cor}">${nicho(a.nicho).nome}</span> ${esc(a.fonte)} · ${esc(a.sinal)}</div></div>
+ <button class="btn p" onclick="aprovarAchado('${a.id}')">Aprovar</button><button class="btn s p" onclick="descartar('${a.id}')">×</button></div>`).join("")||`<div class="vazio">${C.ativo?"Fila vazia. O caçador traz mais na próxima rodada.":"Liga o caçador e escolhe as fontes ao lado."}</div>`}
+ ${aprov.length?`<div class="m" style="margin-top:12px">${aprov.length} aprovados até hoje · ${C.achados.filter(a=>a.status==="descartado").length} descartados</div>`:""}</div>
+ <div class="grade" style="align-content:start">
+ <div class="card"><div class="ct"><h3>Onde caçar</h3></div>${C.fontes.map((f,i)=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--borda)"><div style="flex:1"><b>${esc(f.nome)}</b><div class="m">${esc(f.desc)}</div></div><button class="lig ${f.ativo?"on":""}" onclick="D.cacador.fontes[${i}].ativo=!D.cacador.fontes[${i}].ativo;salvar()"></button></div>`).join("")}</div>
+ <div class="card"><div class="ct"><h3>Quem caçar</h3></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap">${D.nichos.map(n=>`<button class="btn p ${C.nichos[n.id]?"":"s"}" onclick="D.cacador.nichos['${n.id}']=!D.cacador.nichos['${n.id}'];salvar()">${n.nome}</button>`).join("")}</div>
+ <label>Cidades</label><input value="${esc(C.cidades)}" onchange="D.cacador.cidades=this.value;salvar()">
+ <div class="ff"><div><label>Limite por dia</label><input type="number" value="${C.limiteDia}" onchange="D.cacador.limiteDia=+this.value;salvar()"></div>
+ <div><label>Antes de virar lead</label><select onchange="D.cacador.aprovar=this.value==='1';salvar()"><option value="1" ${C.aprovar?"selected":""}>Eu aprovo</option><option value="0" ${!C.aprovar?"selected":""}>Vai direto</option></select></div></div>
+ <label>Sinais de compra que ele procura</label>${C.sinais.map(s=>`<div class="m">• ${esc(s)}</div>`).join("")}</div></div></div>
+ <div class="aviso" style="margin-top:18px">A busca automática roda quando as fontes estiverem ligadas em Conexões (Biblioteca de Anúncios e IA do agente). Até lá, os achados entram pelo botão “Achado manual” ou pela prospecção que já existe.</div>`}
+const FONTES_TXT=()=>D.cacador.fontes.map(f=>f.nome);
+function notaAchado(a){let s=30;if(/anunci/i.test(a.sinal))s+=25;if(/vendedor|atendente/i.test(a.sinal))s+=20;if(/demora/i.test(a.sinal))s+=20;if(a.whats)s+=10;return Math.min(100,s)}
+function formAchado(){abrirModal(`<h2>Achado manual</h2><div class="ff"><div><label>Empresa</label><input id="ac_e"></div><div><label>Cidade</label><input id="ac_c"></div>
+ <div><label>Nicho</label><select id="ac_n">${D.nichos.map(n=>`<option value="${n.id}">${n.nome}</option>`).join("")}</select></div><div><label>Fonte</label><select id="ac_f">${FONTES_TXT().map(f=>`<option>${f}</option>`).join("")}</select></div>
+ <div><label>Sinal de compra</label><select id="ac_s">${D.cacador.sinais.map(s=>`<option>${s}</option>`).join("")}</select></div><div><label>WhatsApp / Instagram</label><input id="ac_w"></div></div>
+ <div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarAchado()">Pôr na fila</button></div>`)}
+function gravarAchado(){const a={id:uid(),d:HOJE(),status:"fila",empresa:$("#ac_e").value.trim(),cidade:$("#ac_c").value.trim(),nicho:$("#ac_n").value,fonte:$("#ac_f").value,sinal:$("#ac_s").value,whats:$("#ac_w").value.trim()};
+ if(!a.empresa)return toast("Coloca a empresa");a.nota=notaAchado(a);D.cacador.achados.push(a);if(!D.cacador.aprovar)return aprovarAchado(a.id);fecharModal();salvar()}
+function aprovarAchado(id,silencio){const a=D.cacador.achados.find(x=>x.id===id);a.status="aprovado";
+ const w=a.whats||"",l={id:uid(),cacador:true,nome:"Dono(a) da "+a.empresa,empresa:a.empresa,nicho:a.nicho,cidade:a.cidade,etapa:nicho(a.nicho).etapas[0],valor:D.config.valorPadrao,
+  origem:/Biblioteca/.test(a.fonte)?"Biblioteca de Anúncios":/Vagas/.test(a.fonte)?"Vaga de vendedor + CNPJ":"Prospecção manual",canal:"WhatsApp não oficial",
+  whats:w.startsWith("@")?"":w,insta:w.startsWith("@")?w:"",dono:EU.id,criado:HOJE(),mov:HOJE(),dor:a.sinal,hist:[{d:HOJE(),t:`Achado pelo Caçador (${a.fonte}): ${a.sinal}`,por:"Caçador"}]};
+ D.leads.push(l);const f=D.funis.find(x=>x.ativo&&x.nicho===a.nicho)||D.funis.find(x=>x.ativo);
+ if(f){l.funil=f.id;for(const p of f.passos){const d=new Date();d.setDate(d.getDate()+p.dia);D.tarefas.push({id:uid(),titulo:p.texto.replace("{nome}",l.nome).replace("{empresa}",l.empresa),lead:l.id,data:iso(d),tipo:p.canal,dono:l.dono,feito:false,auto:"cadencia"})}}
+ fecharModal();if(!silencio){salvar();toast("Virou lead"+(f?" e entrou em “"+f.nome+"”":""))}}
+function aprovarTodos(){D.cacador.achados.filter(a=>a.status==="fila").forEach(a=>aprovarAchado(a.id,true));salvar();toast("Todos viraram lead")}
+function descartar(id){D.cacador.achados.find(x=>x.id===id).status="descartado";salvar()}
+
+/* ============ AUTOMAÇÕES ============ */
+function vAuto(){const t=UI.autoTab,L=D.automacoes.filter(a=>a.tipo===t);
+ return `<div class="tab"><button class="${t==="fluxo"?"on":""}" onclick="UI.autoTab='fluxo';render()">Fluxos (estilo ManyChat)</button><button class="${t==="agente"?"on":""}" onclick="UI.autoTab='agente';render()">Agentes da Vyse</button>
+ <button class="btn" style="margin-left:auto" onclick="formAuto(null,'${t}')">+ ${t==="fluxo"?"Fluxo":"Agente"}</button></div>
+ <div class="grade g2">${L.map(a=>`<div class="card"><div class="ct"><div style="flex:1"><h3>${esc(a.nome)}</h3><div class="sub">${t==="fluxo"?"Quando: "+esc(a.gatilho):esc(a.area)}</div></div><button class="lig ${a.ativo?"on":""}" onclick="D.automacoes.find(x=>x.id==='${a.id}').ativo=!${a.ativo};salvar()"></button></div>
+ ${t==="fluxo"?`<div class="fluxo"><div class="no" style="--c:var(--laranja)"><div class="tp">Gatilho</div>${esc(a.gatilho)}</div>${a.passos.map(p=>`<div class="seta"></div><div class="no" style="--c:${p.tp==="Condição"?"#c8b6ff":"var(--azul)"}"><div class="tp">${p.tp}</div>${esc(p.t)}</div>`).join("")}</div>`
+ :`<div class="m" style="line-height:1.6">${esc(a.funcao)}</div><div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">${(a.canais||[]).map(c=>`<span class="pill">${esc(c)}</span>`).join("")}</div>`}
+ <div class="acoes"><button class="btn s p" onclick="formAuto('${a.id}')">Editar</button></div></div>`).join("")||`<div class="vazio">Nada aqui ainda</div>`}</div>`}
+const GATILHOS=["Comentário no Instagram contém palavra","DM nova no Instagram","Mensagem nova de número desconhecido","Lead entrou no pipeline","Lead mudou de etapa","Lead parado na mesma etapa há X dias","Evento na agenda daqui a 24 h","Formulário do anúncio preenchido","Todo dia às 8h"];
+const ACOES=["Enviar mensagem no WhatsApp","Enviar DM no Instagram","Responder comentário","Criar lead","Mover etapa","Criar tarefa","Pôr numa cadência","Agente SDR assume","Marcar reunião","Avisar no sino","Adicionar etiqueta"];
+function formAuto(id,tipo){const a=id?D.automacoes.find(x=>x.id===id):tipo==="agente"?{tipo,nome:"",area:"",funcao:"",canais:[],ativo:false}:{tipo:"fluxo",nome:"",gatilho:GATILHOS[0],passos:[{tp:"Ação",t:ACOES[0]}],ativo:false};
+ UI.auto=JSON.parse(JSON.stringify(a));UI.auto.id=id||"";desenhaAuto()}
+function desenhaAuto(){const a=UI.auto;const ag=a.tipo==="agente";
+ abrirModal(`<h2>${ag?"Agente":"Fluxo de automação"}</h2><label>Nome ${ag?"(nome + área, ex.: “João do Tráfego”)":""}</label><input value="${esc(a.nome)}" oninput="UI.auto.nome=this.value">
+ ${ag?`<label>Área / função curta</label><input value="${esc(a.area)}" oninput="UI.auto.area=this.value"><label>O que ele faz (instruções)</label><textarea rows="5" oninput="UI.auto.funcao=this.value">${esc(a.funcao)}</textarea>
+ <label>Canais (separados por vírgula)</label><input value="${esc((a.canais||[]).join(", "))}" oninput="UI.auto.canais=this.value.split(',').map(s=>s.trim()).filter(Boolean)">`
+ :`<label>Gatilho</label><input list="gl" value="${esc(a.gatilho)}" oninput="UI.auto.gatilho=this.value"><datalist id="gl">${GATILHOS.map(g=>`<option value="${g}">`).join("")}</datalist>
+ <label>Passos</label>${a.passos.map((p,i)=>`<div style="display:grid;grid-template-columns:120px 1fr 34px;gap:6px;margin-bottom:6px"><select onchange="UI.auto.passos[${i}].tp=this.value">${["Ação","Condição","Esperar"].map(x=>`<option ${x===p.tp?"selected":""}>${x}</option>`).join("")}</select>
+ <input list="al" value="${esc(p.t)}" oninput="UI.auto.passos[${i}].t=this.value"><button class="btn s p" onclick="UI.auto.passos.splice(${i},1);desenhaAuto()">×</button></div>`).join("")}<datalist id="al">${ACOES.map(g=>`<option value="${g}">`).join("")}</datalist>
+ <button class="btn s p" onclick="UI.auto.passos.push({tp:'Ação',t:''});desenhaAuto()">+ passo</button>`}
+ <div class="acoes">${a.id?`<button class="btn s" style="margin-right:auto" onclick="D.automacoes=D.automacoes.filter(x=>x.id!=='${a.id}');fecharModal();salvar()">Remover</button>`:""}<button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarAuto()">Salvar</button></div>`)}
+function gravarAuto(){const a=UI.auto;if(!a.nome)return toast("Dá um nome");if(a.id)Object.assign(D.automacoes.find(x=>x.id===a.id),a);else{a.id=uid();D.automacoes.push(a)}fecharModal();salvar()}
+
+/* ============ CONEXÕES ============ */
+function vCon(){return `<div class="m" style="margin-bottom:16px">API oficial para atender quem chamou; não oficial só para prospecção, com limite por dia. As chaves ficam só no servidor do CRM.</div>
+ <div class="grade g3">${D.conexoes.map(c=>`<div class="card"><div class="ct"><div style="flex:1"><h3>${esc(c.nome)}</h3><div class="sub">${esc(c.desc)}</div></div></div>
+ <div style="display:flex;gap:6px;align-items:center"><span class="pill" style="--c:${c.tipo==="Oficial"?"var(--azul)":c.tipo==="Manual"?"var(--cinza)":"var(--laranja)"}">${c.tipo}</span><span class="pill" style="--c:${c.status==="conectado"?"var(--verde)":"var(--vermelho)"}">${c.status}</span>
+ <button class="btn s p" style="margin-left:auto" onclick="formCon('${c.id}')">${c.status==="conectado"?"Ajustar":"Conectar"}</button></div></div>`).join("")}</div>`}
+function formCon(id){const c=D.conexoes.find(x=>x.id===id);abrirModal(`<h2>${esc(c.nome)}</h2><p class="m">${esc(c.desc)}</p>${c.campos.map((f,i)=>`<label>${esc(f)}</label><input id="cf${i}" value="${esc((c.valores||{})[f])}" ${/token|chave|key/i.test(f)?'type="password"':""}>`).join("")}
+ <div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarCon('${id}')">Salvar</button></div>`)}
+function gravarCon(id){const c=D.conexoes.find(x=>x.id===id);c.valores={};c.campos.forEach((f,i)=>c.valores[f]=$("#cf"+i).value.trim());c.status=c.campos.every(f=>c.valores[f])?"conectado":"desconectado";fecharModal();salvar();toast(c.status==="conectado"?"Dados salvos":"Faltam campos")}
+
+/* ============ EQUIPE ============ */
+function vEquipe(){return `<div style="display:flex;margin-bottom:16px"><div class="m" style="flex:1"><b>Dono</b> e <b>Sócio</b> veem tudo e configuram. <b>Vendedor</b> vê só os leads, tarefas e reuniões dele.</div>${EU.papel!=="Vendedor"?`<button class="btn" onclick="formUsu()">+ Usuário</button>`:""}</div>
+ <div class="card" style="padding:8px"><table><tr><th>Pessoa</th><th>Papel</th><th class="esc-cel">Leads abertos</th><th class="esc-cel">Vendas</th><th></th></tr>${USUARIOS.map(u=>{const L=D.leads.filter(l=>l.dono===u.id);
+ return `<tr><td style="display:flex;gap:10px;align-items:center"><span class="av">${ini(u.nome)}</span><div><b>${esc(u.nome)}</b><div class="m">${esc(u.email)}</div></div></td><td><span class="pill" style="--c:${u.papel==="Dono"?"var(--laranja)":u.papel==="Sócio"?"var(--lima)":"var(--azul)"}">${u.papel}</span></td>
+ <td class="esc-cel">${L.filter(l=>!ehFim(l.etapa)).length}</td><td class="esc-cel">${L.filter(l=>l.etapa==="Fechado").length} · ${brl(L.filter(l=>l.etapa==="Fechado").reduce((s,l)=>s+Number(l.valor||0),0))}</td><td>${u.papel!=="Dono"&&EU.papel!=="Vendedor"?`<button class="btn s p" onclick='formUsu(${JSON.stringify(u)})'>Editar</button>`:""}</td></tr>`}).join("")}</table></div>`}
+function formUsu(u={nome:"",email:"",papel:"Vendedor"}){abrirModal(`<h2>${u.email?"Editar usuário":"Novo usuário"}</h2><label>Nome</label><input id="u_n" value="${esc(u.nome)}"><label>E-mail</label><input id="u_e" value="${esc(u.email)}" ${u.email?"readonly":""}>
+ <label>Papel</label><select id="u_p">${["Sócio","Vendedor"].map(p=>`<option ${p===u.papel?"selected":""}>${p}</option>`).join("")}</select><label>${u.email?"Nova senha (deixe vazio para manter)":"Senha inicial"}</label><input id="u_s" type="password">
+ <div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarUsu()">Salvar</button></div>`)}
+async function gravarUsu(){const r=await api("/api/usuarios",{nome:$("#u_n").value,email:$("#u_e").value,papel:$("#u_p").value,senha:$("#u_s").value});if(r.erro)return toast(r.erro);fecharModal();const x=await api("/api/dados");USUARIOS=x.usuarios;render();toast("Usuário salvo")}
+
+/* ============ CONFIG ============ */
+function vCfg(){const c=D.config;return `<div class="grade g2"><div class="card"><div class="ct"><h3>Venda</h3></div>
+ <label>Produto vendido nos nichos</label><input value="${esc(c.produto)}" onchange="D.config.produto=this.value;salvar()">
+ <div class="ff"><div><label>Valor padrão do negócio (R$)</label><input type="number" value="${c.valorPadrao}" onchange="D.config.valorPadrao=+this.value;salvar()"></div>
+ <div><label>Dias para considerar "parado"</label><input type="number" value="${c.diasParado}" onchange="D.config.diasParado=+this.value;salvar()"></div>
+ <div><label>Agenda começa</label><input type="time" value="${c.inicio}" onchange="D.config.inicio=this.value;salvar()"></div><div><label>Agenda termina</label><input type="time" value="${c.fim}" onchange="D.config.fim=this.value;salvar()"></div>
+ <div><label>Duração da reunião (min)</label><input type="number" value="${c.duracao}" onchange="D.config.duracao=+this.value;salvar()"></div></div></div>
+ <div class="card"><div class="ct"><h3>Nichos e etapas</h3></div>${D.nichos.map((n,i)=>`<label style="color:${n.cor}">${n.nome}</label><input value="${esc(n.etapas.join(", "))}" onchange="D.nichos[${i}].etapas=this.value.split(',').map(s=>s.trim()).filter(Boolean);salvar()">`).join("")}
+ <div class="acoes"><button class="btn s p" onclick="novoNicho()">+ Nicho</button></div></div>
+ <div class="card"><div class="ct"><h3>Dados de exemplo</h3></div><p class="m">Carrega uns leads, tarefas e reuniões de mentira (marcados como exemplo) para ver o CRM cheio. Dá para tirar depois.</p>
+ <div class="acoes"><button class="btn s" onclick="tirarExemplos()">Tirar exemplos</button><button class="btn" onclick="exemplos()">Carregar exemplos</button></div></div>
+ <div class="card"><div class="ct"><h3>No celular</h3></div><p class="m" style="line-height:1.6">Com o PC ligado e o celular no mesmo Wi-Fi, abre no celular <b>http://IP-DO-PC:5178</b> e toca em “Adicionar à tela inicial”. Para usar de qualquer lugar e o agente rodar 24 h, o próximo passo é subir o CRM para a nuvem.</p></div></div>`}
+function novoNicho(){const n=prompt("Nome do nicho:");if(!n)return;D.nichos.push({id:n.toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),nome:n,cor:"#9fd8c8",campo:"Porte",etapas:[...NICHOS_PADRAO[0].etapas]});salvar()}
+function exemplos(){const nomes=[["Dra. Paula","Clínica Sorriso","clinicas","Brusque"],["Marcos","Auto Prime","revendas","Itajaí"],["Rafael","Metalúrgica RS","industria","Blumenau"],["Seu Jorge","Mecânica do Jorge","mecanicas","Gaspar"],["Dr. André","Odonto Center","clinicas","Balneário Camboriú"],["Fernanda","Top Car","revendas","Brusque"],["Luiz","Têxtil Vale","industria","Brusque"],["Carla","Estética Bella","clinicas","Itajaí"],["Diego","Garage 47","mecanicas","Blumenau"],["Bruno","BR Veículos","revendas","Gaspar"]];
+ nomes.forEach(([n,e,ni,c],i)=>{const et=nicho(ni).etapas,d=new Date();d.setDate(d.getDate()-i*2);const etapa=et[i%7];
+  D.leads.push({id:uid(),exemplo:true,nome:n,empresa:e,nicho:ni,cidade:c,etapa,valor:D.config.valorPadrao,origem:ORIGENS[i%ORIGENS.length],canal:"WhatsApp oficial",dono:EU.id,whats:"",criado:iso(d),mov:iso(d),fechado:etapa==="Fechado"?HOJE():"",proximo:"Retomar contato",data:HOJE(),dor:"Lead chega de noite e ninguém responde",decisor:i%2===0,hist:[{d:iso(d),t:"Lead criado (exemplo)"}]})});
+ const ls=D.leads.filter(l=>l.exemplo);[1,2,4].forEach((dd,i)=>{const d=new Date();d.setDate(d.getDate()+dd);D.eventos.push({id:uid(),exemplo:true,titulo:"Diagnóstico · "+ls[i].nome,data:iso(d),hora:["10:00","14:30","16:00"][i],dur:45,quem:i===1?"Tony":"Agente SDR",tipo:"Diagnóstico",lead:ls[i].id,local:"Google Meet",dono:EU.id,criado:HOJE()})});
+ D.conversas.unshift({id:uid(),exemplo:true,lead:ls[0].id,canal:"WhatsApp oficial",status:"marcou",msgs:[{de:"ag",t:"Oi! Eu sou a IA do Tony, do Grupo Vyse, e esta conversa já é o teste. Como é teu nome e qual é a tua clínica?",h:"09:02"},{de:"ele",t:"Paula, da Clínica Sorriso",h:"09:05"},{de:"ag",t:"Prazer, Paula! Hoje quantas mensagens a clínica recebe por dia, e quem responde à noite?",h:"09:05"},{de:"ele",t:"Umas 40. De noite ninguém",h:"09:07"},{de:"ag",t:"É aí que o agente entra: responde na hora e já marca a consulta na agenda. Posso marcar 20 min com o Tony quinta às 10h ou às 14h30?",h:"09:07"},{de:"ele",t:"10h",h:"09:08"},{de:"ag",t:"Marcado! Quinta, 10h. Te mando o lembrete na véspera 👊",h:"09:08"}]});
+ salvar();toast("Exemplos carregados")}
+function tirarExemplos(){const ids=D.leads.filter(l=>l.exemplo).map(l=>l.id);D.leads=D.leads.filter(l=>!l.exemplo);D.eventos=D.eventos.filter(e=>!e.exemplo);D.conversas=D.conversas.filter(c=>!c.exemplo);D.tarefas=D.tarefas.filter(t=>!ids.includes(t.lead));salvar();toast("Exemplos removidos")}
+
+/* ============ modal ============ */
+function abrirModal(h){$("#cx").innerHTML=h;$("#modal").classList.add("on")}
+function fecharModal(){$("#modal").classList.remove("on")}
+$("#modal").addEventListener("mousedown",e=>{if(e.target.id==="modal")fecharModal()});
+document.addEventListener("keydown",e=>e.key==="Escape"&&fecharModal());
+/* ============ botão Claude (igual ao da Mesa) ============ */
+let CHAT=JSON.parse(localStorage.getItem("vcrm_chat")||"[]"),PENSANDO=false;
+function chatUI(){let b=$("#bt-claude");if(!b){b=document.createElement("button");b.id="bt-claude";b.innerHTML='<i></i>Claude';b.onclick=()=>{$("#chat-claude").classList.toggle("on");desenhaChat();setTimeout(()=>$("#chat-in")?.focus(),50)};document.body.append(b);
+ const p=document.createElement("section");p.id="chat-claude";p.innerHTML=`<div class="cc-topo"><div><b>Claude no CRM</b><small>mexe nos leads, tarefas e agenda</small></div><button class="btn s p" onclick="CHAT=[];localStorage.removeItem('vcrm_chat');desenhaChat()">Limpar</button><button class="btn s p" onclick="$('#chat-claude').classList.remove('on')">Fechar</button></div>
+ <div class="cc-msgs" id="cc-msgs"></div><form class="envio" onsubmit="event.preventDefault();mandarClaude()"><input id="chat-in" placeholder="Pede qualquer coisa no CRM…" autocomplete="off"><button class="btn">Enviar</button></form>`;document.body.append(p)}
+ b.style.display=EU&&EU.papel!=="Vendedor"?"":"none"}
+function desenhaChat(){const m=$("#cc-msgs");if(!m)return;
+ m.innerHTML=(CHAT.length?CHAT.map(x=>`<div class="bl ${x.de==="eu"?"eu":"ag"}">${esc(x.t).replace(/\n/g,"<br>")}</div>`).join(""):`<div class="m" style="line-height:1.7">Exemplos:<br>• “O que eu tenho pra hoje?”<br>• “Cria um lead: Dra. Ana, Clínica Vida, Brusque”<br>• “Marca reunião com a Clínica Vida quinta às 10h”<br>• “Move a Top Car para Proposta enviada”<br>• “Quero um botão novo que…” (vira pedido para o Claude Code)</div>`)+(PENSANDO?`<div class="bl ag" style="opacity:.6">Pensando…</div>`:"");m.scrollTop=m.scrollHeight}
+async function mandarClaude(){const i=$("#chat-in"),t=i.value.trim();if(!t||PENSANDO)return;i.value="";CHAT.push({de:"eu",t});PENSANDO=true;desenhaChat();
+ let r=await api("/api/claude",{historico:CHAT,tela:TIT[V]}).catch(()=>({erro:"Sem conexão com o CRM."}));
+ if(r?.erro==="ponte"){ // site na nuvem: o Claude roda no PC do Tony (ponte em localhost:5178)
+  r=await fetch("http://localhost:5178/api/claude",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOK},body:JSON.stringify({historico:CHAT,tela:TIT[V]})}).then(x=>x.json()).catch(()=>({erro:"O Claude responde pelo PC do Tony. Abre o CRM no PC ligado (ponte do Claude) e tenta de novo."}))}PENSANDO=false;
+ CHAT.push({de:"cl",t:r?.resposta||r?.erro||"Não deu agora."});CHAT=CHAT.slice(-40);localStorage.setItem("vcrm_chat",JSON.stringify(CHAT));desenhaChat();recarregar()}
+const _render=render;render=function(){_render();chatUI()};
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+iniciar();
+</script></body></html>
