@@ -110,6 +110,81 @@ def falar_claude(historico, tela):
     return {"resposta": resp}
 
 
+# ---------- WhatsApp não oficial (Evolution API em vyse-whats) ----------
+EVO_URL = os.environ.get("EVO_URL", "").rstrip("/")
+EVO_KEY = os.environ.get("EVO_KEY", "")
+NICHO_PALAVRAS = {
+    "clinicas": ["clínica", "clinica", "odonto", "dent", "estétic", "estetic", "consult", "paciente", "dra", "dr.", "fisio", "psic", "médic", "medic", "harmoniza", "botox", "nutri", "derma"],
+    "revendas": ["veículo", "veiculo", "automóv", "automov", "revenda", "seminovo", "carro", "motors", "multimarcas", " auto ", "garagem", "financiamento", "test drive"],
+    "industria": ["indústria", "industria", "metal", "têxtil", "textil", "fábrica", "fabrica", "ltda", "distribuidora", "atacado", "representante", "confec", "usinagem"],
+    "mecanicas": ["mecânica", "mecanica", "oficina", "auto center", "funilaria", "pneu", "freio", "retífica", "retifica", "auto peças", "autopeças", "revisão"],
+}
+INTERESSE = ["agente", "anúncio", "anuncio", "tráfego", "trafego", "lead", "vendas", "proposta", "orçamento", "orcamento", "reunião", "reuniao", "implementa", "crm", "instagram", "marketing", "quanto custa", "valor"]
+
+
+def evo(metodo, caminho, corpo=None):
+    req = urllib.request.Request(EVO_URL + caminho, method=metodo, data=json.dumps(corpo).encode() if corpo is not None else None,
+                                 headers={"apikey": EVO_KEY, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return {"erro": e.code, "detalhe": e.read().decode()[:300]}
+
+
+def whats_conectar(nome):
+    est = evo("GET", "/instance/connectionState/" + nome)
+    if isinstance(est, dict) and est.get("erro") == 404:
+        evo("POST", "/instance/create", {"instanceName": nome, "qrcode": True, "integration": "WHATSAPP-BAILEYS",
+                                          "syncFullHistory": True, "groupsIgnore": True, "readMessages": False, "alwaysOnline": False})
+        est = evo("GET", "/instance/connectionState/" + nome)
+    estado = ((est or {}).get("instance") or {}).get("state", "close")
+    if estado == "open":
+        return {"estado": "conectado"}
+    qr = evo("GET", "/instance/connect/" + nome) or {}
+    return {"estado": "esperando", "qr": qr.get("base64"), "codigo": qr.get("pairingCode")}
+
+
+def _texto(m):
+    msg = m.get("message") or {}
+    return (msg.get("conversation") or (msg.get("extendedTextMessage") or {}).get("text") or
+            (msg.get("imageMessage") or {}).get("caption") or ("[áudio]" if "audioMessage" in msg else "") or "")
+
+
+def whats_importar(nome, ja):
+    chats = evo("POST", "/chat/findChats/" + nome, {}) or []
+    if isinstance(chats, dict):
+        return {"erro": "Não consegui ler as conversas: " + str(chats)[:200]}
+    saida = []
+    for c in chats[:400]:
+        jid = c.get("remoteJid") or ""
+        if not jid.endswith("@s.whatsapp.net") or jid in ja:
+            continue
+        r = evo("POST", "/chat/findMessages/" + nome, {"where": {"key": {"remoteJid": jid}}, "limit": 25}) or {}
+        regs = ((r.get("messages") or {}).get("records") if isinstance(r, dict) else None) or []
+        msgs = [{"de": "eu" if (m.get("key") or {}).get("fromMe") else "ele", "t": _texto(m)[:400],
+                 "ts": m.get("messageTimestamp")} for m in regs]
+        msgs = [m for m in msgs if m["t"]]
+        if not msgs:
+            continue
+        msgs.sort(key=lambda m: m.get("ts") or 0)
+        nomec = c.get("pushName") or (c.get("name") or "")
+        tudo = (" " + nomec + " " + " ".join(m["t"] for m in msgs) + " ").lower()
+        pontos = {n: sum(tudo.count(p) for p in ps) for n, ps in NICHO_PALAVRAS.items()}
+        nicho, pts = max(pontos.items(), key=lambda x: x[1])
+        interesse = sum(tudo.count(p) for p in INTERESSE)
+        if pts == 0 and interesse == 0:
+            tipo = "pessoal"
+        else:
+            tipo = "lead"
+        nota = min(100, 15 + pts * 8 + interesse * 6 + (10 if any(m["de"] == "ele" for m in msgs[-3:]) else 0))
+        ult = msgs[-1].get("ts") or 0
+        saida.append({"jid": jid, "nome": nomec or jid.split("@")[0], "whats": jid.split("@")[0], "nicho": nicho if pts else "",
+                      "tipo": tipo, "nota": nota if tipo == "lead" else 0, "ultima": datetime.datetime.fromtimestamp(int(ult)).date().isoformat() if ult else "",
+                      "resumo": " / ".join(("Tony: " if m["de"] == "eu" else "") + m["t"] for m in msgs[-4:])[:500], "msgs": msgs[-12:]})
+    return {"conversas": saida}
+
+
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=PASTA, **k)
@@ -195,6 +270,18 @@ class H(SimpleHTTPRequestHandler):
             if u["papel"] not in ("Dono", "Sócio"):
                 return self._json({"erro": "Só Dono ou Sócio fala com o Claude"}, 403)
             return self._json(falar_claude(c.get("historico", []), c.get("tela", "")))
+        if self.path.startswith("/api/whats/"):
+            if u["papel"] not in ("Dono", "Sócio"):
+                return self._json({"erro": "Só Dono ou Sócio"}, 403)
+            if not EVO_URL:
+                return self._json({"erro": "Conector de WhatsApp não configurado no servidor."})
+            nome = (c.get("instancia") or "comercial").lower()
+            if self.path == "/api/whats/conectar":
+                return self._json(whats_conectar(nome))
+            if self.path == "/api/whats/importar":
+                return self._json(whats_importar(nome, set(c.get("ja") or [])))
+            if self.path == "/api/whats/desconectar":
+                return self._json(evo("DELETE", "/instance/logout/" + nome) or {"ok": True})
         if self.path == "/api/usuarios":
             if u["papel"] not in ("Dono", "Sócio"):
                 return self._json({"erro": "Só Dono ou Sócio cria usuário"}, 403)

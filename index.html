@@ -284,12 +284,12 @@ async function iniciar(){if(!TOK)return telaLogin();const r=await api("/api/dado
 /* ============ moldura ============ */
 const MENU=[["dash","Painel","dash"],["pipe","Pipelines","pipe"],["contatos","Contatos","user"],["tarefas","Tarefas","task"],["agenda","Agenda","cal"],["funis","Funis de prospecção","funil"],
  null,["agente","Agente SDR","bot"],["cacador","Caçador de leads","mira"],["social","IA Social Selling","social"],["claude","Claude","claude"],["auto","Automações","auto"],["con","Conexões","plug"],["equipe","Equipe","team"],["cfg","Configurações","cfg"]];
-const TIT={social:"IA Social Selling",claude:"O que o Claude pode fazer",cacador:"Caçador de leads",dash:"Teu painel",pipe:"Pipelines por nicho",contatos:"Contatos e empresas",tarefas:"Tarefas de vendas",agenda:"Agenda",funis:"Funis de prospecção",agente:"Agente SDR",auto:"Automações",con:"Conexões",equipe:"Equipe",cfg:"Configurações"};
+const TIT={whats:"Conversas do WhatsApp",social:"IA Social Selling",claude:"O que o Claude pode fazer",cacador:"Caçador de leads",dash:"Teu painel",pipe:"Pipelines por nicho",contatos:"Contatos e empresas",tarefas:"Tarefas de vendas",agenda:"Agenda",funis:"Funis de prospecção",agente:"Agente SDR",auto:"Automações",con:"Conexões",equipe:"Equipe",cfg:"Configurações"};
 function ir(v){V=v;localStorage.setItem("vcrm_v",v);$(".lat")?.classList.remove("on");render()}
 function render(){
  if(!D)return;
  const pend=meus(D.tarefas).filter(t=>!t.feito&&t.data<=HOJE()).length;
- const telas={dash:vDash,pipe:vPipe,contatos:vContatos,tarefas:vTarefas,agenda:vAgenda,funis:vFunis,agente:vAgente,cacador:vCacador,social:vSocial,claude:vClaude,auto:vAuto,con:vCon,equipe:vEquipe,cfg:vCfg};
+ const telas={dash:vDash,pipe:vPipe,contatos:vContatos,tarefas:vTarefas,agenda:vAgenda,funis:vFunis,agente:vAgente,cacador:vCacador,whats:vWhats,social:vSocial,claude:vClaude,auto:vAuto,con:vCon,equipe:vEquipe,cfg:vCfg};
  const so=EU.papel==="Vendedor"?["cfg","equipe","con","claude"]:[];
  $("#raiz").innerHTML=`<div class="app"><aside class="lat"><div class="marca"><img src="logo-vyse-branca.png" alt="" style="width:28px;height:28px">VYSE CRM</div>
  ${MENU.map(m=>m?(so.includes(m[0])?"":`<button class="it ${V===m[0]?"on":""}" onclick="ir('${m[0]}')">${I(m[2])}${m[1]}${m[0]==="tarefas"&&pend?`<span class="n">${pend}</span>`:""}</button>`):`<div class="sep"></div><div class="grupo">Máquina</div>`).join("")}
@@ -299,7 +299,7 @@ function render(){
  <button class="redondo" title="Avisos" onclick="ir('tarefas')">${I("sino")}${pend?'<span class="pto"></span>':""}</button>
  <button class="btn esc-cel" onclick="formLead()">+ Lead</button></div><div id="tela">${(telas[V]||vDash)()}</div></main></div>`;
  posRender()}
-function posRender(){if(V==="pipe")ligarArraste();if(V==="agente"){const l=$(".msgs .lista");if(l)l.scrollTop=l.scrollHeight}}
+function posRender(){if(V==="whats"&&!UI.wst&&!UI._wpedindo){UI._wpedindo=1;conectarWhats().finally(()=>UI._wpedindo=0)}if(V==="pipe")ligarArraste();if(V==="agente"){const l=$(".msgs .lista");if(l)l.scrollTop=l.scrollHeight}}
 
 /* ============ gráficos ============ */
 function area(vals,rot,w=760,h=230){
@@ -548,6 +548,41 @@ function enviar(id){const t=$("#txt").value.trim();if(!t)return;const c=D.conver
 function assumir(id){const c=D.conversas.find(x=>x.id===id);c.status="humano";c.msgs.push({de:"eu",t:"(Tony assumiu a conversa)",h:hora()});salvar()}
 function devolver(id){D.conversas.find(x=>x.id===id).status="agente";salvar()}
 
+/* ============ WHATSAPP NÃO OFICIAL: conectar e importar conversas ============ */
+UI.inst="comercial";UI.wfiltro="lead";let QRT=null;
+function vWhats(){D.importados=D.importados||[];const st=UI.wst||{};const L=D.importados.filter(x=>x.status==="fila"&&x.inst===UI.inst);
+ const f=UI.wfiltro,lista=L.filter(x=>f==="todos"||x.tipo===f).sort((a,b)=>b.nota-a.nota||(b.ultima||"").localeCompare(a.ultima||""));
+ return `<div class="tab">${["comercial","pessoal"].map(i=>`<button class="${UI.inst===i?"on":""}" onclick="UI.inst='${i}';UI.wst=null;render()">Número ${i}</button>`).join("")}<button class="btn s" style="margin-left:auto" onclick="ir('con')">Voltar às conexões</button></div>
+ <div class="grade g-dash"><div class="card"><div class="ct"><div style="flex:1"><h3>Fila para aprovar · ${L.length}</h3><div class="sub">A IA separou quem parece empresa dos 4 nichos (lead) de quem parece contato pessoal. Nada vira lead sem tu aprovar.</div></div></div>
+ <div class="tab" style="margin-bottom:8px">${[["lead","Parecem leads"],["pessoal","Parecem pessoais"],["todos","Todos"]].map(([k2,t])=>`<button class="${f===k2?"on":""}" onclick="UI.wfiltro='${k2}';render()">${t} · ${(k2==="todos"?L:L.filter(x=>x.tipo===k2)).length}</button>`).join("")}</div>
+ ${lista.length&&f!=="pessoal"?`<button class="btn s p" style="margin-bottom:8px" onclick="aprovarImportTodos()">Aprovar todos os que parecem leads</button>`:""}
+ ${lista.slice(0,150).map(x=>`<div style="padding:12px 4px;border-bottom:1px solid var(--borda)"><div style="display:flex;gap:10px;align-items:center">${x.tipo==="lead"?`<span class="score ${temp(x.nota)[1]}">${x.nota}</span>`:`<span class="pill" style="--c:var(--cinza)">pessoal</span>`}
+ <div style="flex:1;min-width:0"><b>${esc(x.nome)}</b> <span class="m">· ${esc(x.whats)} · ${dbr(x.ultima)}</span></div>
+ <select style="width:auto;padding:6px" onchange="D.importados.find(y=>y.jid==='${x.jid}'&&y.inst==='${x.inst}').nicho=this.value"><option value="">nicho?</option>${D.nichos.map(n=>`<option value="${n.id}" ${n.id===x.nicho?"selected":""}>${n.nome}</option>`).join("")}</select>
+ <button class="btn p" onclick="aprovarImport('${x.jid}')">Virar lead</button><button class="btn s p" onclick="ignorarImport('${x.jid}')">Ignorar</button></div>
+ <div class="m" style="margin-top:6px">${esc(x.resumo)}</div></div>`).join("")||`<div class="vazio">${D.importados.some(x=>x.inst===UI.inst)?"Fila vazia.":"Conecta o número e clica em Importar conversas."}</div>`}</div>
+ <div class="grade" style="align-content:start"><div class="card"><div class="ct"><h3>Número ${UI.inst}</h3></div>
+ ${st.estado==="conectado"?`<div class="mini" style="--c:var(--verde)"><b>Status</b><span>Conectado</span></div><div class="acoes" style="justify-content:flex-start"><button class="btn" onclick="importarWhats()">${UI.importando?"Importando…":"Importar conversas"}</button><button class="btn s" onclick="desconectarWhats()">Desconectar</button></div>
+  <p class="m" style="margin-top:10px">O WhatsApp manda o histórico aos poucos nos primeiros minutos depois de conectar. Se vier pouco, importa de novo daqui a 5 minutos.</p>`
+ :st.qr?`<p class="m">No celular: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponta para o código.</p><img src="${st.qr}" style="width:100%;max-width:300px;background:#fff;border-radius:14px;padding:10px;margin-top:12px"><p class="m" style="margin-top:8px">O código se renova sozinho.</p>`
+ :`<p class="m" style="line-height:1.6">Conecta o número como um "aparelho conectado", igual ao WhatsApp Web. O celular continua funcionando normal. O CRM só <b>lê</b> as conversas para montar a fila; não manda nada.</p><div class="acoes" style="justify-content:flex-start"><button class="btn" onclick="conectarWhats()">${st.erro?"Tentar de novo":"Mostrar QR code"}</button></div>${st.erro?`<p class="m" style="color:var(--vermelho)">${esc(st.erro)}</p>`:""}`}</div>
+ <div class="aviso">Número pessoal: família e amigos ficam em "Parecem pessoais" e não viram lead. Usa "Ignorar" à vontade.</div></div></div>`}
+async function conectarWhats(){clearTimeout(QRT);const r=await api("/api/whats/conectar",{instancia:UI.inst});UI.wst=r||{erro:"Sem resposta"};if(V==="whats")render();
+ if(r&&r.estado==="esperando"&&V==="whats")QRT=setTimeout(conectarWhats,6000);
+ if(r&&r.estado==="conectado"){const c=D.conexoes.find(x=>x.id==="wanof");if(c.status!=="conectado"){c.status="conectado";salvar()}}}
+async function importarWhats(){if(UI.importando)return;UI.importando=true;render();D.importados=D.importados||[];
+ const ja=D.importados.filter(x=>x.inst===UI.inst).map(x=>x.jid).concat(D.leads.map(l=>(l.whats||"").replace(/\D/g,"")+"@s.whatsapp.net"));
+ const r=await api("/api/whats/importar",{instancia:UI.inst,ja});UI.importando=false;if(r?.erro){toast(r.erro);return render()}
+ for(const x of r.conversas||[])D.importados.push({...x,inst:UI.inst,status:"fila"});salvar();toast((r.conversas||[]).length+" conversas novas na fila")}
+async function desconectarWhats(){if(!confirm("Desconectar este número do CRM?"))return;await api("/api/whats/desconectar",{instancia:UI.inst});UI.wst=null;D.conexoes.find(x=>x.id==="wanof").status="desconectado";salvar()}
+function aprovarImport(jid,silencio){const x=D.importados.find(y=>y.jid===jid&&y.inst===UI.inst);if(!x.nicho){if(!silencio)toast("Escolhe o nicho antes");return false}
+ x.status="aprovado";const l={id:uid(),nome:x.nome,empresa:"",nicho:x.nicho,cidade:"",whats:x.whats,etapa:"Contato feito",valor:D.config.valorPadrao,origem:"Prospecção manual",canal:"WhatsApp não oficial",
+  dono:EU.id,criado:HOJE(),mov:x.ultima||HOJE(),dor:"",hist:[{d:x.ultima||HOJE(),t:"Importado do WhatsApp "+x.inst+". Últimas mensagens: "+x.resumo,por:EU.nome}]};
+ D.leads.push(l);D.conversas.unshift({id:uid(),lead:l.id,canal:"WhatsApp não oficial",status:"humano",msgs:x.msgs.map(m=>({de:m.de==="eu"?"eu":"ele",t:m.t,h:""}))});
+ if(!silencio){salvar();toast(x.nome+" virou lead")}return true}
+function aprovarImportTodos(){let n=0,sem=0;D.importados.filter(x=>x.status==="fila"&&x.inst===UI.inst&&x.tipo==="lead").forEach(x=>aprovarImport(x.jid,true)?n++:sem++);salvar();toast(n+" viraram lead"+(sem?" · "+sem+" sem nicho ficaram na fila":""))}
+function ignorarImport(jid){D.importados.find(y=>y.jid===jid&&y.inst===UI.inst).status="ignorado";salvar()}
+
 /* ============ IA SOCIAL SELLING ============ */
 const TOQUES=[["curtir","Curtir posts","❤"],["comentar","Comentar com valor","💬"],["story","Responder stories","◎"],["conectar","Seguir / conectar","＋"],["dm","Mandar DM","✉"]];
 function socDia(){const h=HOJE();D.social.feitos[h]=D.social.feitos[h]||{curtir:0,comentar:0,story:0,conectar:0,dm:0,leads:[]};return D.social.feitos[h]}
@@ -663,7 +698,7 @@ function gravarAuto(){const a=UI.auto;if(!a.nome)return toast("Dá um nome");if(
 function vCon(){return `<div class="m" style="margin-bottom:16px">API oficial para atender quem chamou; não oficial só para prospecção, com limite por dia. As chaves ficam só no servidor do CRM.</div>
  <div class="grade g3">${D.conexoes.map(c=>`<div class="card"><div class="ct"><div style="flex:1"><h3>${esc(c.nome)}</h3><div class="sub">${esc(c.desc)}</div></div></div>
  <div style="display:flex;gap:6px;align-items:center"><span class="pill" style="--c:${c.tipo==="Oficial"?"var(--azul)":c.tipo==="Manual"?"var(--cinza)":"var(--laranja)"}">${c.tipo}</span><span class="pill" style="--c:${c.status==="conectado"?"var(--verde)":"var(--vermelho)"}">${c.status}</span>
- <button class="btn s p" style="margin-left:auto" onclick="formCon('${c.id}')">${c.status==="conectado"?"Ajustar":"Conectar"}</button></div></div>`).join("")}</div>`}
+ ${c.id==="wanof"?`<button class="btn p" style="margin-left:auto" onclick="ir('whats')">Abrir</button>`:`<button class="btn s p" style="margin-left:auto" onclick="formCon('${c.id}')">${c.status==="conectado"?"Ajustar":"Conectar"}</button>`}</div></div>`).join("")}</div>`}
 function formCon(id){const c=D.conexoes.find(x=>x.id===id);abrirModal(`<h2>${esc(c.nome)}</h2><p class="m">${esc(c.desc)}</p>${c.campos.map((f,i)=>`<label>${esc(f)}</label><input id="cf${i}" value="${esc((c.valores||{})[f])}" ${/token|chave|key/i.test(f)?'type="password"':""}>`).join("")}
  <div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="gravarCon('${id}')">Salvar</button></div>`)}
 function gravarCon(id){const c=D.conexoes.find(x=>x.id===id);c.valores={};c.campos.forEach((f,i)=>c.valores[f]=$("#cf"+i).value.trim());c.status=c.campos.every(f=>c.valores[f])?"conectado":"desconectado";fecharModal();salvar();toast(c.status==="conectado"?"Dados salvos":"Faltam campos")}
