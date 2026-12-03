@@ -194,6 +194,92 @@ def whats_importar(nome, ja):
     return {"conversas": saida}
 
 
+# ---------- WhatsApp API oficial (Cloud API da Meta) ----------
+import hmac, urllib.parse
+META_VERIFY = os.environ.get("META_VERIFY_TOKEN", "")
+META_SECRET = os.environ.get("META_APP_SECRET", "")
+META_TOKEN = os.environ.get("META_TOKEN", "")
+META_PHONE_ID = os.environ.get("META_PHONE_ID", "")
+TRAVA_DOC = threading.Lock()
+
+
+def _uid():
+    return format(int(datetime.datetime.now().timestamp() * 1000), "x") + secrets.token_hex(2)
+
+
+def _nicho_por_texto(t):
+    t = " " + t.lower() + " "
+    pts = {n: sum(t.count(p) for p in ps) for n, ps in NICHO_PALAVRAS.items()}
+    n, v = max(pts.items(), key=lambda x: x[1])
+    return n if v else "outros"
+
+
+def meta_receber(corpo):
+    """Grava no CRM as mensagens que chegam pela API oficial: acha ou cria o lead e soma na conversa."""
+    novas = []
+    for e in corpo.get("entry", []):
+        for ch in e.get("changes", []):
+            v = ch.get("value") or {}
+            nomes = {c.get("wa_id"): (c.get("profile") or {}).get("name") for c in v.get("contacts", [])}
+            for m in v.get("messages", []):
+                t = m.get("type")
+                texto = ((m.get("text") or {}).get("body") or (m.get("button") or {}).get("text")
+                         or ((m.get("interactive") or {}).get("button_reply") or {}).get("title")
+                         or (m.get(t) or {}).get("caption") or ("[" + str(t) + "]"))
+                novas.append({"fone": m.get("from", ""), "nome": nomes.get(m.get("from")) or m.get("from", ""), "t": texto,
+                              "ts": int(m.get("timestamp") or 0), "id": m.get("id"), "anuncio": m.get("referral")})
+    if not novas:
+        return 0
+    with TRAVA_DOC:
+        d = ler()
+        db = d.get("db")
+        if not db:
+            return 0
+        hoje = datetime.date.today().isoformat()
+        vistos = set(db.setdefault("meta_ids", [])[-500:])
+        for n in novas:
+            if n["id"] in vistos:
+                continue
+            db["meta_ids"].append(n["id"])
+            fone = n["fone"]
+            l = next((x for x in db["leads"] if (x.get("whats") or "").replace("+", "").replace(" ", "").replace("-", "").endswith(fone[-8:]) and fone), None)
+            if not l:
+                ni = _nicho_por_texto(n["t"] + " " + n["nome"])
+                l = {"id": _uid(), "nome": n["nome"], "empresa": "", "nicho": ni, "cidade": "", "whats": fone,
+                     "etapa": "Novo lead", "valor": db["config"].get("valorPadrao", 25000),
+                     "origem": "Anúncio" if n["anuncio"] else "Reels / link da bio" if "link da bio" in n["t"].lower() else "Agente SDR",
+                     "canal": "WhatsApp oficial", "dono": d["usuarios"][0]["id"] if d["usuarios"] else "", "criado": hoje, "mov": hoje, "dor": "",
+                     "hist": [{"d": hoje, "t": "Chegou pelo WhatsApp oficial" + (" (anúncio)" if n["anuncio"] else ""), "por": "WhatsApp"}]}
+                db["leads"].append(l)
+            cv = next((c for c in db["conversas"] if c.get("lead") == l["id"]), None)
+            if not cv:
+                cv = {"id": _uid(), "lead": l["id"], "canal": "WhatsApp oficial", "status": "agente", "msgs": []}
+                db["conversas"].insert(0, cv)
+            cv["canal"] = "WhatsApp oficial"
+            hora = datetime.datetime.fromtimestamp(n["ts"]).strftime("%H:%M") if n["ts"] else ""
+            cv["msgs"].append({"de": "ele", "t": n["t"], "h": hora})
+            db["conversas"].remove(cv)
+            db["conversas"].insert(0, cv)
+            db.setdefault("notifs", []).append({"d": hoje, "t": "Mensagem de " + l["nome"], "lead": l["id"]})
+        db["meta_ids"] = db["meta_ids"][-500:]
+        d["versao"] = d.get("versao", 0) + 1
+        gravar(d)
+    return len(novas)
+
+
+def meta_enviar(fone, texto):
+    if not (META_TOKEN and META_PHONE_ID):
+        return {"erro": "API oficial ainda não conectada (falta o token e o número)."}
+    req = urllib.request.Request("https://graph.facebook.com/v23.0/%s/messages" % META_PHONE_ID, method="POST",
+                                 data=json.dumps({"messaging_product": "whatsapp", "to": fone, "type": "text", "text": {"body": texto}}).encode(),
+                                 headers={"Authorization": "Bearer " + META_TOKEN, "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return {"erro": e.read().decode()[:300]}
+
+
 class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=PASTA, **k)
@@ -234,6 +320,13 @@ class H(SimpleHTTPRequestHandler):
     PUBLICOS = {"/", "/index.html", "/manifest.json", "/sw.js", "/icone.svg", "/logo-vyse-branca.png"}
 
     def do_GET(self):
+        if self.path.startswith("/webhook/meta"):  # verificação do webhook pela Meta
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            if META_VERIFY and q.get("hub.verify_token", [""])[0] == META_VERIFY:
+                b = q.get("hub.challenge", [""])[0].encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+                return
+            return self._json({"erro": "token"}, 403)
         if not self.path.startswith("/api/") and self.path.split("?")[0] not in self.PUBLICOS:
             return self._json({"erro": "proibido"}, 403)
         if self.path == "/api/estado":
@@ -248,6 +341,19 @@ class H(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
+        if self.path.startswith("/webhook/meta"):
+            n = int(self.headers.get("Content-Length", 0))
+            bruto = self.rfile.read(n)
+            if META_SECRET:
+                assin = self.headers.get("X-Hub-Signature-256", "")
+                certo = "sha256=" + hmac.new(META_SECRET.encode(), bruto, hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(assin, certo):
+                    return self._json({"erro": "assinatura"}, 403)
+            try:
+                meta_receber(json.loads(bruto or b"{}"))
+            except Exception as e:  # nunca devolver erro à Meta (ela reenviaria em laço)
+                print("webhook:", e)
+            return self._json({"ok": True})
         d = ler()
         c = self._corpo()
         if self.path == "/api/login":
@@ -268,6 +374,8 @@ class H(SimpleHTTPRequestHandler):
         if not u:
             return self._json({"erro": "login"}, 401)
         if self.path == "/api/dados":
+          with TRAVA_DOC:
+            d = ler()
             v = c.pop("_versao", None)
             if v is not None and v != d.get("versao", 0):
                 return self._json({"erro": "desatualizado", "versao": d.get("versao", 0)}, 409)
@@ -291,6 +399,9 @@ class H(SimpleHTTPRequestHandler):
                 return self._json(whats_importar(nome, set(c.get("ja") or [])))
             if self.path == "/api/whats/desconectar":
                 return self._json(evo("DELETE", "/instance/logout/" + nome) or {"ok": True})
+        if self.path == "/api/oficial/enviar":
+            r = meta_enviar(c.get("fone", ""), c.get("texto", ""))
+            return self._json(r)
         if self.path == "/api/usuarios":
             if u["papel"] not in ("Dono", "Sócio"):
                 return self._json({"erro": "Só Dono ou Sócio cria usuário"}, 403)

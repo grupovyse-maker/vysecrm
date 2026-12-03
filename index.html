@@ -545,7 +545,10 @@ function criarConversa(){let lid=$("#cv_l").value;if(lid==="novo"){const l={id:u
  const c={id:uid(),lead:lid,canal:$("#cv_c").value,status:"agente",msgs:[{de:"ag",t:"Oi! Eu sou a IA do Tony, do Grupo Vyse, e esta conversa já é o teste. Como é teu nome e qual é a tua empresa?",h:hora()}]};
  D.conversas.unshift(c);UI.conv=c.id;fecharModal();salvar()}
 const hora=()=>new Date().toTimeString().slice(0,5);
-function enviar(id){const t=$("#txt").value.trim();if(!t)return;const c=D.conversas.find(x=>x.id===id);c.msgs.push({de:$("#de").value,t,h:hora()});salvar()}
+async function enviar(id){const t=$("#txt").value.trim();if(!t)return;const c=D.conversas.find(x=>x.id===id),de=$("#de").value;
+ if(c.canal==="WhatsApp oficial"&&de!=="ele"){const l=D.leads.find(x=>x.id===c.lead);const r=await api("/api/oficial/enviar",{fone:(l?.whats||"").replace(/\D/g,""),texto:t});
+  if(r?.erro){toast("Não enviou: "+String(r.erro).slice(0,120));return}}
+ c.msgs.push({de,t,h:hora()});salvar()}
 function assumir(id){const c=D.conversas.find(x=>x.id===id);c.status="humano";c.msgs.push({de:"eu",t:"(Tony assumiu a conversa)",h:hora()});salvar()}
 function devolver(id){D.conversas.find(x=>x.id===id).status="agente";salvar()}
 
