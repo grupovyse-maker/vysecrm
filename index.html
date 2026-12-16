@@ -199,6 +199,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .lc .mv{margin-left:6px;border:1px solid var(--borda2);background:transparent;color:inherit;border-radius:8px;width:30px;height:26px;cursor:pointer;font-size:14px}
 .lc .mv:hover{background:rgba(255,255,255,.1)}
 .col{min-height:260px}
+.lc{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.ph{height:0;margin:0;border:2px dashed var(--azul);border-radius:14px;background:rgba(80,140,255,.10);opacity:0;transition:height .2s ease,margin .2s ease,opacity .2s ease;box-sizing:border-box}
+.ph.on{opacity:1;margin:0 0 10px}
+.lc.arrasta{transform:rotate(2deg) scale(1.03)}
 </style></head><body>
 <div id="raiz"></div><div class="modal" id="modal"><div class="cx" id="cx"></div></div><div class="toast" id="toast"></div>
 <script>
@@ -440,23 +444,37 @@ function cartao(l){const s=score(l),t=temp(s),u=usu(l.dono);
  <div class="r"><span class="score ${t[1]}">${s} ${t[0]}</span>${parado(l)?`<span class="pill" style="--c:var(--vermelho)">parado ${dias(l.mov)}d</span>`:""}${l.origem==="Agente SDR"?`<span class="pill" style="--c:var(--lima)">agente</span>`:""}
  <span style="margin-left:auto" class="m">${k(l.valor)}</span><button class="mv" title="Mover de etapa" onclick="event.stopPropagation();menuMover('${l.id}')">⇄</button>${u?`<span class="av" style="width:22px;height:22px;font-size:9px" title="${esc(u.nome)}">${ini(u.nome)}</span>`:""}</div>
  ${l.proximo?`<div class="m" style="margin-top:8px">→ ${esc(l.proximo)} ${l.data?"· "+dbr(l.data):""}</div>`:""}</div>`}
+function fantasma(col,src){if(!col)return;let ph=document.querySelector(".ph");
+ if(ph&&ph.parentNode===col)return;
+ if(ph){const o=ph;o.classList.remove("on");o.style.height="0";setTimeout(()=>o.remove(),220)}
+ if(src&&src.closest(".col")===col)return;
+ ph=document.createElement("div");ph.className="ph";const bt=col.querySelector(":scope > .btn");
+ col.insertBefore(ph,bt||null);const h=(src?src.offsetHeight:70);
+ requestAnimationFrame(()=>{ph.classList.add("on");ph.style.height=h+"px"})}
+function tiraFantasma(){const ph=document.querySelector(".ph");if(!ph)return;window._phRect=ph.getBoundingClientRect();ph.remove()}
+function fotoCartoes(){const m={};document.querySelectorAll(".lc[data-id]").forEach(c=>{m[c.dataset.id]=c.getBoundingClientRect()});return m}
+function animaCartoes(antes,id){requestAnimationFrame(()=>{document.querySelectorAll(".lc[data-id]").forEach(c=>{
+  let a=antes[c.dataset.id];if(c.dataset.id===id&&window._phRect)a=window._phRect;if(!a)return;
+  const b=c.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;if(!dx&&!dy)return;
+  c.style.transition="none";c.style.transform=`translate(${dx}px,${dy}px)`;
+  requestAnimationFrame(()=>{c.style.transition="transform .28s cubic-bezier(.2,.8,.2,1)";c.style.transform="";setTimeout(()=>{c.style.transition=""},320)})})});window._phRect=null}
 function ligarArraste(){
  const toque=matchMedia("(hover:none)").matches;
- document.querySelectorAll(".lc").forEach(c=>{if(toque){c.removeAttribute("draggable");arrasteToque(c)}else{c.ondragstart=e=>{e.dataTransfer.setData("id",c.dataset.id);e.dataTransfer.effectAllowed="move";setTimeout(()=>c.classList.add("arrastando"),0)};c.ondragend=()=>{c.classList.remove("arrastando");document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"))}}});
- document.querySelectorAll(".col").forEach(col=>{col.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".col.sobre").forEach(x=>{if(x!==col)x.classList.remove("sobre")});col.classList.add("sobre");
+ document.querySelectorAll(".lc").forEach(c=>{if(toque){c.removeAttribute("draggable");arrasteToque(c)}else{c.ondragstart=e=>{e.dataTransfer.setData("id",c.dataset.id);e.dataTransfer.effectAllowed="move";setTimeout(()=>c.classList.add("arrastando"),0)};c.ondragend=()=>{c.classList.remove("arrastando");document.querySelectorAll(".ph").forEach(x=>x.remove());document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"))}}});
+ document.querySelectorAll(".col").forEach(col=>{col.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".col.sobre").forEach(x=>{if(x!==col)x.classList.remove("sobre")});col.classList.add("sobre");fantasma(col,document.querySelector(".lc.arrastando"));
    const kan=document.querySelector(".kan"),pr=document.querySelector(".prin");if(kan){const r=kan.getBoundingClientRect();if(e.clientX>r.right-70)kan.scrollLeft+=18;else if(e.clientX<r.left+70)kan.scrollLeft-=18}
    if(pr){const r=pr.getBoundingClientRect();if(e.clientY>r.bottom-70)pr.scrollTop+=16;else if(e.clientY<r.top+70)pr.scrollTop-=16}};
-  col.ondragleave=e=>{if(!col.contains(e.relatedTarget))col.classList.remove("sobre")};
-  col.ondrop=e=>{e.preventDefault();moverEtapa(e.dataTransfer.getData("id"),col.dataset.etapa)}})}
+  col.ondragleave=e=>{if(!col.contains(e.relatedTarget)){col.classList.remove("sobre");const ph=col.querySelector(".ph");if(ph){ph.classList.remove("on");ph.style.height="0";setTimeout(()=>ph.remove(),220)}}};
+  col.ondrop=e=>{e.preventDefault();tiraFantasma();moverEtapa(e.dataTransfer.getData("id"),col.dataset.etapa)}})}
 function menuMover(id){const l=D.leads.find(x=>x.id===id);if(!l)return;const n=nicho(l.nicho);
  abrirModal(`<h2>Mover ${esc(l.nome)}</h2><div class="m" style="margin-bottom:10px">Etapa atual: ${esc(l.etapa)}</div>${n.etapas.map(e=>`<button class="btn s ${e===l.etapa?"":"p"}" style="display:block;width:100%;margin-bottom:8px;padding:14px" ${e===l.etapa?"disabled":""} onclick="fecharModal();moverEtapa('${l.id}','${esc(e)}')">${esc(e)}</button>`).join("")}<button class="btn s" style="width:100%" onclick="fecharModal()">Cancelar</button>`)}
 function arrasteToque(c){let t=null,ativo=false,fan=null,sx=0,sy=0,alvo=null;
- const limpa=()=>{clearTimeout(t);document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"));if(fan){fan.remove();fan=null}c.style.opacity="";ativo=false};
+ const limpa=()=>{clearTimeout(t);tiraFantasma();document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"));if(fan){fan.remove();fan=null}c.style.opacity="";ativo=false};
  c.addEventListener("touchstart",e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;t=setTimeout(()=>{ativo=true;navigator.vibrate&&navigator.vibrate(15);fan=c.cloneNode(true);fan.classList.add("arrasta");fan.style.left=(sx-120)+"px";fan.style.top=(sy-30)+"px";document.body.append(fan);c.style.opacity=".35"},220)},{passive:true});
  c.addEventListener("touchmove",e=>{const p=e.touches[0];if(!ativo){if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)clearTimeout(t);return}
   e.preventDefault();fan.style.left=(p.clientX-120)+"px";fan.style.top=(p.clientY-30)+"px";
   const kan=document.querySelector(".kan");if(kan){const r=kan.getBoundingClientRect();if(p.clientX>r.right-60)kan.scrollLeft+=16;else if(p.clientX<r.left+60)kan.scrollLeft-=16}const pr=document.querySelector('.prin');if(pr){const r=pr.getBoundingClientRect();if(p.clientY>r.bottom-80)pr.scrollTop+=14;else if(p.clientY<r.top+80)pr.scrollTop-=14}
-  document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"));alvo=document.elementsFromPoint(p.clientX,p.clientY).find(x=>x.classList?.contains("col"))||null;alvo&&alvo.classList.add("sobre")},{passive:false});
+  document.querySelectorAll(".col.sobre").forEach(x=>x.classList.remove("sobre"));alvo=document.elementsFromPoint(p.clientX,p.clientY).find(x=>x.classList?.contains("col"))||null;alvo&&alvo.classList.add("sobre");if(alvo)fantasma(alvo,c)},{passive:false});
  c.addEventListener("touchend",e=>{const era=ativo,a=alvo;limpa();alvo=null;if(era){e.preventDefault();c._noclick=Date.now();if(a)moverEtapa(c.dataset.id,a.dataset.etapa)}});
  c.addEventListener("touchcancel",()=>{limpa();alvo=null});
  c.addEventListener("click",e=>{if(c._noclick&&Date.now()-c._noclick<600){e.stopImmediatePropagation();e.preventDefault()}},true)}
@@ -464,10 +482,12 @@ function perdeu(id){const m=document.getElementById("mp").value.trim();fecharMod
 function moverEtapa(id,etapa){const l=D.leads.find(x=>x.id===id);if(!l||l.etapa===etapa)return render();
  if(etapa==="Perdido"&&arguments[2]===undefined){return abrirModal(`<h2>Perdido: ${esc(l.nome)}</h2><label>Motivo da perda</label><input id="mp" placeholder="Ex.: sem verba, sumiu, foi pro concorrente" onkeydown="event.key==='Enter'&&perdeu('${id}')"><div class="acoes"><button class="btn s" onclick="fecharModal();render()">Cancelar</button><button class="btn" onclick="perdeu('${id}')">Marcar como perdido</button></div>`)}
  if(etapa==="Perdido")l.motivo=arguments[2]||"";
+ const antes=fotoCartoes();
  l.hist.push({d:HOJE(),t:`Etapa: ${l.etapa} → ${etapa}`,por:EU.nome});l.etapa=etapa;l.mov=HOJE();
  if(etapa==="Fechado"){l.fechado=HOJE();toast("Venda registrada! 🎉")}
  if(etapa==="Reunião marcada"&&!D.eventos.some(e=>e.lead===id&&e.data>=HOJE())){salvar();return formEvento(null,{lead:id,titulo:"Reunião · "+l.nome})}
- salvar()}
+
+ salvar();animaCartoes(antes,id)}
 
 /* ============ LEAD ============ */
 function formLead(id,nichoId,etapa){
