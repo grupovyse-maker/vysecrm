@@ -42,3 +42,5 @@
 - Commit 4f7e2e8, no ar no Render. Os ícones do atalho (PNG) também foram enviados ao GitHub (o `gh` do PC está logado como grupovyse-maker; push com `gh auth token`).
 - Corrigido: menu lateral com fundo para fechar, botão "+ Lead" no celular, painel e cartões clicáveis (levam a Pipelines, Agenda, Contatos), pendências do lead clicáveis, arraste de cartão por toque (segurar e arrastar), rolagem não volta ao topo ao salvar, campos 16px (sem zoom no iPhone), botões e chaves de 44px, modal vira gaveta embaixo, formulários de funil e automação empilhados, linhas de tarefa e botões quebram linha, altura 100dvh.
 - Não testado em aparelho real: Tony confere pelo celular.
+
+- 16/12 04h38: Pipeline (commit c8f55c6, live): arraste sem blur pesado, coluna de destino destacada, autorrolagem lateral/vertical, toque em 220 ms e botão ⇄ Mover em cada cartão (menu de etapas). Não testado em aparelho real.
