@@ -460,8 +460,10 @@ function arrasteToque(c){let t=null,ativo=false,fan=null,sx=0,sy=0,alvo=null;
  c.addEventListener("touchend",e=>{const era=ativo,a=alvo;limpa();alvo=null;if(era){e.preventDefault();c._noclick=Date.now();if(a)moverEtapa(c.dataset.id,a.dataset.etapa)}});
  c.addEventListener("touchcancel",()=>{limpa();alvo=null});
  c.addEventListener("click",e=>{if(c._noclick&&Date.now()-c._noclick<600){e.stopImmediatePropagation();e.preventDefault()}},true)}
+function perdeu(id){const m=document.getElementById("mp").value.trim();fecharModal();moverEtapa(id,"Perdido",m)}
 function moverEtapa(id,etapa){const l=D.leads.find(x=>x.id===id);if(!l||l.etapa===etapa)return render();
- if(etapa==="Perdido"){const m=prompt("Motivo da perda:");if(m===null)return render();l.motivo=m}
+ if(etapa==="Perdido"&&arguments[2]===undefined){return abrirModal(`<h2>Perdido: ${esc(l.nome)}</h2><label>Motivo da perda</label><input id="mp" placeholder="Ex.: sem verba, sumiu, foi pro concorrente" onkeydown="event.key==='Enter'&&perdeu('${id}')"><div class="acoes"><button class="btn s" onclick="fecharModal();render()">Cancelar</button><button class="btn" onclick="perdeu('${id}')">Marcar como perdido</button></div>`)}
+ if(etapa==="Perdido")l.motivo=arguments[2]||"";
  l.hist.push({d:HOJE(),t:`Etapa: ${l.etapa} → ${etapa}`,por:EU.nome});l.etapa=etapa;l.mov=HOJE();
  if(etapa==="Fechado"){l.fechado=HOJE();toast("Venda registrada! 🎉")}
  if(etapa==="Reunião marcada"&&!D.eventos.some(e=>e.lead===id&&e.data>=HOJE())){salvar();return formEvento(null,{lead:id,titulo:"Reunião · "+l.nome})}
@@ -822,7 +824,8 @@ function vCfg(){const c=D.config;return `<div class="grade g2"><div class="card"
  <div class="card"><div class="ct"><h3>Dados de exemplo</h3></div><p class="m">Carrega uns leads, tarefas e reuniões de mentira (marcados como exemplo) para ver o CRM cheio. Dá para tirar depois.</p>
  <div class="acoes"><button class="btn s" onclick="tirarExemplos()">Tirar exemplos</button><button class="btn" onclick="exemplos()">Carregar exemplos</button></div></div>
  <div class="card"><div class="ct"><h3>No celular</h3></div><p class="m" style="line-height:1.6">Abre <b>https://vyse-crm.onrender.com</b> no celular, entra com o teu e-mail e toca em “Adicionar à tela inicial” (Android: menu ⋮; iPhone: Compartilhar).</p></div></div>`}
-function novoNicho(){const n=prompt("Nome do nicho:");if(!n)return;D.nichos.push({id:n.toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),nome:n,cor:"#9fd8c8",campo:"Porte",etapas:[...NICHOS_PADRAO[0].etapas]});salvar()}
+function novoNicho(){abrirModal(`<h2>Novo nicho</h2><label>Nome do nicho</label><input id="nn" onkeydown="event.key==='Enter'&&criaNicho()"><div class="acoes"><button class="btn s" onclick="fecharModal()">Cancelar</button><button class="btn" onclick="criaNicho()">Criar</button></div>`)}
+function criaNicho(){const n=document.getElementById("nn").value.trim();fecharModal();if(!n)return;D.nichos.push({id:n.toLowerCase().normalize("NFD").replace(/[^a-z]/g,""),nome:n,cor:"#9fd8c8",campo:"Porte",etapas:[...NICHOS_PADRAO[0].etapas]});salvar()}
 function exemplos(){const nomes=[["Dra. Paula","Clínica Sorriso","clinicas","Brusque"],["Marcos","Auto Prime","revendas","Itajaí"],["Rafael","Metalúrgica RS","industria","Blumenau"],["Seu Jorge","Mecânica do Jorge","mecanicas","Gaspar"],["Dr. André","Odonto Center","clinicas","Balneário Camboriú"],["Fernanda","Top Car","revendas","Brusque"],["Luiz","Têxtil Vale","industria","Brusque"],["Carla","Estética Bella","clinicas","Itajaí"],["Diego","Garage 47","mecanicas","Blumenau"],["Bruno","BR Veículos","revendas","Gaspar"]];
  nomes.forEach(([n,e,ni,c],i)=>{const et=nicho(ni).etapas,d=new Date();d.setDate(d.getDate()-i*2);const etapa=et[i%7];
   D.leads.push({id:uid(),exemplo:true,nome:n,empresa:e,nicho:ni,cidade:c,etapa,valor:D.config.valorPadrao,origem:ORIGENS[i%ORIGENS.length],canal:"WhatsApp oficial",dono:EU.id,whats:"",criado:iso(d),mov:iso(d),fechado:etapa==="Fechado"?HOJE():"",proximo:"Retomar contato",data:HOJE(),dor:"Lead chega de noite e ninguém responde",decisor:i%2===0,hist:[{d:iso(d),t:"Lead criado (exemplo)"}]})});
