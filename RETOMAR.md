@@ -44,3 +44,9 @@
 - Não testado em aparelho real: Tony confere pelo celular.
 
 - 16/12 04h38: Pipeline (commit c8f55c6, live): arraste sem blur pesado, coluna de destino destacada, autorrolagem lateral/vertical, toque em 220 ms e botão ⇄ Mover em cada cartão (menu de etapas). Não testado em aparelho real.
+
+## Método de auditoria (Tony, 16/12/2026)
+Toda auditoria do CRM inclui: (1) abrir num navegador de verdade e passar pelas 14 telas, (2) medir no celular (390 px, iframe)
+e no computador, (3) revisar o design (espaçamento, alinhamento, texto, alvo de toque, contraste).
+Teste: copiar a pasta para D:\teste-crm, subir com PORT=5190 sem .env (banco vazio, "Carregar exemplos" em Configurações). Nunca logar no site de produção.
+Push: o git-credential-manager trava; usar `git -c credential.helper='!gh auth git-credential' push origin main`. Deploy: API do Render.
