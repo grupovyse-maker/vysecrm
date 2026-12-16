@@ -317,7 +317,7 @@ class H(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
 
-    PUBLICOS = {"/", "/index.html", "/manifest.json", "/sw.js", "/icone.svg", "/logo-vyse-branca.png"}
+    PUBLICOS = {"/", "/index.html", "/manifest.json", "/sw.js", "/icone.svg", "/icone-192.png", "/icone-512.png", "/logo-vyse-branca.png"}
 
     def do_GET(self):
         if self.path.startswith("/webhook/meta"):  # verificação do webhook pela Meta
