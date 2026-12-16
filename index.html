@@ -73,7 +73,7 @@ select option{background:#1a2232}
 label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
 .vazio{color:var(--apagado);padding:18px 4px;text-align:center}
 /* kanban */
-.kan{display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.kan{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;display:flex;gap:14px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
 .col{width:272px;flex:none;background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:12px;min-height:200px}
 .col.sobre{border-color:var(--azul)}
 .colt{display:flex;align-items:center;gap:8px;margin:2px 4px 12px;font-weight:700}.colt .m{margin-left:auto}
@@ -83,11 +83,11 @@ label{display:block;font-size:12px;color:var(--suave);margin:12px 0 5px}
 .score{font-size:11px;font-weight:800;border-radius:7px;padding:2px 6px;background:rgba(255,255,255,.07)}
 .score.q{color:var(--laranja)}.score.mq{color:var(--azul)}.score.f{color:var(--cinza)}
 /* agenda */
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--borda);border-radius:14px;overflow:hidden}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--borda);border-radius:14px;overflow:hidden}
 .cal .d{background:var(--card);min-height:104px;padding:8px;cursor:pointer}
 .cal .d.fora{opacity:.4}.cal .d.hj .dn{background:var(--azul);color:#132030;border-radius:99px;padding:1px 7px}
 .cal .cab{background:var(--card2);padding:8px;text-align:center;color:var(--suave);font-size:12px;font-weight:600}
-.ev{font-size:11.5px;padding:3px 6px;border-radius:6px;margin-top:4px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{min-width:0;font-size:11.5px;padding:3px 6px;border-radius:6px;margin-top:4px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sem{display:grid;grid-template-columns:52px repeat(7,1fr);border:1px solid var(--borda);border-radius:14px;overflow:hidden}
 .sem .h{height:46px;border-top:1px solid var(--borda);border-left:1px solid var(--borda);position:relative;cursor:pointer}
 .sem .hl{height:46px;border-top:1px solid var(--borda);color:var(--apagado);font-size:11px;padding:3px 6px}
@@ -578,7 +578,7 @@ const COR_EV={"Tony":"#fbc285","Agente SDR":"#dcefb6","Vendedor":"#d3e8f1"};
 function vAgenda(){const r=new Date(UI.calRef),m=UI.calModo;
  const titulo=m==="mes"?r.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}):"Semana de "+(()=>{const s=inicioSemana(r);return s.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})})();
  return `<div class="tab"><button onclick="moverCal(-1)">‹</button><button onclick="UI.calRef=new Date();render()">Hoje</button><button onclick="moverCal(1)">›</button>
- <b style="align-self:center;margin:0 10px;font-size:16px;text-transform:capitalize">${titulo}</b>
+ <b style="align-self:center;margin:0 10px;font-size:16px">${titulo.charAt(0).toUpperCase()+titulo.slice(1)}</b>
  <button class="${m==="mes"?"on":""}" style="margin-left:auto" onclick="UI.calModo='mes';render()">Mês</button><button class="${m==="sem"?"on":""}" onclick="UI.calModo='sem';render()">Semana</button><button class="btn" onclick="formEvento()">+ Reunião</button></div>
  <div class="m" style="margin-bottom:12px"><span style="color:${COR_EV.Tony}">●</span> marcada pelo Tony &nbsp; <span style="color:${COR_EV["Agente SDR"]}">●</span> marcada pelo agente &nbsp; <span style="color:${COR_EV.Vendedor}">●</span> vendedor · ${D.conexoes.find(c=>c.id==="gcal").status==="conectado"?"sincronizada com o Google":"Google Agenda ainda não conectada"}</div>
  ${m==="mes"?calMes(r):calSem(r)}`}
