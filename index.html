@@ -336,12 +336,15 @@ async function telaLogin(){
  const est=await (await fetch("/api/estado")).json();
  $("#raiz").innerHTML=`<div class="login"><div class="cx"><div class="marca"><img src="logo-vyse-branca.png" alt="" style="width:28px;height:28px">VYSE CRM</div>
  <h2>${est.primeiro_acesso?"Criar o acesso do Dono":"Entrar"}</h2><p class="m">${est.primeiro_acesso?"Primeiro acesso: este usuário vira o Dono do CRM.":"Use o e-mail e a senha que o Dono criou para ti."}</p>
- ${est.primeiro_acesso?`<label>Teu nome</label><input id="ln" value="Tony">`:""}
- <label>E-mail</label><input id="le" type="email"><label>Senha</label><input id="ls" type="password">
- <div class="acoes"><button class="btn" onclick="entrar()">${est.primeiro_acesso?"Criar e entrar":"Entrar"}</button></div><p class="m" id="lerro" style="color:var(--vermelho)"></p></div></div>`;
- $("#ls").onkeydown=e=>e.key==="Enter"&&entrar()}
-async function entrar(){const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:$("#ln")?.value,email:$("#le").value,senha:$("#ls").value})}).then(r=>r.json());
- if(r.erro)return $("#lerro").textContent=r.erro;TOK=r.token;localStorage.setItem("vcrm_tok",TOK);iniciar()}
+ <form id="lf" method="post" action="/api/login" onsubmit="event.preventDefault();entrar()">
+ ${est.primeiro_acesso?`<label for="ln">Teu nome</label><input id="ln" name="name" autocomplete="name" value="Tony">`:""}
+ <label for="le">E-mail</label><input id="le" name="email" type="email" autocomplete="username" required><label for="ls">Senha</label><input id="ls" name="password" type="password" autocomplete="${est.primeiro_acesso?"new-password":"current-password"}" required>
+ <div class="acoes"><button class="btn" type="submit">${est.primeiro_acesso?"Criar e entrar":"Entrar"}</button></div></form><p class="m" id="lerro" style="color:var(--vermelho)"></p></div></div>`}
+async function entrar(){const f=$("#lf"),r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nome:$("#ln")?.value,email:$("#le").value,senha:$("#ls").value})}).then(r=>r.json());
+ if(r.erro)return $("#lerro").textContent=r.erro;
+ /* pede ao navegador para guardar a senha (onde houver suporte) */
+ if(window.PasswordCredential)navigator.credentials.store(new PasswordCredential(f)).catch(()=>{});
+ TOK=r.token;localStorage.setItem("vcrm_tok",TOK);iniciar()}
 function sair(){TOK=null;localStorage.removeItem("vcrm_tok");telaLogin()}
 
 async function iniciar(){if(!TOK)return telaLogin();const r=await api("/api/dados");if(!r||r.erro)return;
