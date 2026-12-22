@@ -53,3 +53,8 @@ Push: o git-credential-manager trava; usar `git -c credential.helper='!gh auth g
 
 ## Login salvo pelo navegador (22/12/2026)
 - Tela de entrar virou formulário com `autocomplete`, para o navegador oferecer salvar a senha (commit 2115ff8, no ar). Testado em cópia local; falta o Tony confirmar no aparelho dele.
+
+## Portugal (22/12/2026)
+- Caçador tem "Busca automática: Portugal" por distrito (cacador_pt.py, lê mapa_pt.json, © OpenStreetMap, e o site de cada stand). Atualizar o mapa: python gerar_mapa_pt.py.
+- Canal "Revendas de carros Portugal" (nicho revendas_pt) e cadência fpt (ligação e e-mail; WhatsApp só com autorização).
+- Só fonte grátis, por decisão do Tony.

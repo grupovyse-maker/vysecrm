@@ -758,6 +758,11 @@ function vCacador(){const C=D.cacador,h=HOJE(),fila=C.achados.filter(a=>a.status
  <div class="card mini" style="--c:var(--azul)"><b>Achados hoje</b><span style="font-size:20px;font-weight:800">${hoje.length} <small class="m">/ ${C.limiteDia}</small></span></div>
  <div class="card mini" style="--c:var(--laranja)"><b>Esperando tua aprovação</b><span style="font-size:20px;font-weight:800">${fila.length}</span></div>
  <div class="card mini" style="--c:var(--lima)"><b>Viraram reunião</b><span style="font-size:20px;font-weight:800">${dosCac.length?Math.round(reu/dosCac.length*100):0}% <small class="m">de ${dosCac.length}</small></span></div></div>
+ <div class="card" style="margin-bottom:18px"><div class="ct"><div style="flex:1"><h3>Busca automática: Portugal</h3><div class="sub">Stands de automóveis por distrito (mapa © OpenStreetMap + site de cada stand). Tudo cai na fila para aprovar; nada é enviado.</div></div></div>
+ <div class="ff"><div><label for="pt_d">Distrito</label><select id="pt_d" onchange="UI.ptDistrito=this.value">${Object.entries(DISTRITOS_PT).map(([v,n])=>`<option value="${v}" ${(UI.ptDistrito||"13")===v?"selected":""}>${n}</option>`).join("")}</select></div>
+ <div><label for="pt_q">Quantos, no máximo</label><input id="pt_q" type="number" min="1" max="200" value="${UI.ptLimite||50}" onchange="UI.ptLimite=+this.value"></div></div>
+ <div class="acoes"><button class="btn" onclick="cacarPortugal()" ${UI.ptBuscando?"disabled":""}>${UI.ptBuscando?"Buscando… (pode levar 3 minutos)":"Buscar stands"}</button></div>
+ ${UI.ptResumo?`<div class="m">${esc(UI.ptResumo)}</div>`:""}</div>
  <div class="grade g-dash">
  <div class="card"><div class="ct"><div style="flex:1"><h3>Fila de achados</h3><div class="sub">Empresas que o caçador encontrou. Aprovou: vira lead no nicho certo e entra na cadência.</div></div><button class="btn p" onclick="formAchado()">+ Achado manual</button></div>
  ${fila.length?`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn s p" onclick="aprovarTodos()">Aprovar todos (${fila.length})</button></div>`:""}
@@ -774,7 +779,14 @@ function vCacador(){const C=D.cacador,h=HOJE(),fila=C.achados.filter(a=>a.status
  <div class="ff"><div><label>Limite por dia</label><input type="number" value="${C.limiteDia}" onchange="D.cacador.limiteDia=+this.value;salvar()"></div>
  <div><label>Antes de virar lead</label><select onchange="D.cacador.aprovar=this.value==='1';salvar()"><option value="1" ${C.aprovar?"selected":""}>Eu aprovo</option><option value="0" ${!C.aprovar?"selected":""}>Vai direto</option></select></div></div>
  <label>Sinais de compra que ele procura</label>${C.sinais.map(s=>`<div class="m">• ${esc(s)}</div>`).join("")}</div></div></div>
- <div class="aviso" style="margin-top:18px">A busca automática roda quando as fontes estiverem ligadas em Conexões (Biblioteca de Anúncios e IA do agente). Até lá, os achados entram pelo botão “Achado manual” ou pela prospecção que já existe.</div>`}
+ <div class="aviso" style="margin-top:18px">A busca automática no Brasil roda quando as fontes estiverem ligadas em Conexões (Biblioteca de Anúncios e IA do agente). Até lá, os achados entram pelo botão “Achado manual” ou pela prospecção que já existe.</div>`}
+const DISTRITOS_PT={"13":"Porto","11":"Lisboa","03":"Braga","15":"Setúbal","01":"Aveiro","10":"Leiria","06":"Coimbra","08":"Faro","14":"Santarém","18":"Viseu","16":"Viana do Castelo","17":"Vila Real","09":"Guarda","05":"Castelo Branco","07":"Évora","02":"Beja","12":"Portalegre","04":"Bragança","30":"Madeira","20":"Açores"};
+async function cacarPortugal(){if(UI.ptBuscando)return;const distrito=$("#pt_d").value,limite=+$("#pt_q").value||50;UI.ptBuscando=true;UI.ptResumo="";render();
+ const ja=D.cacador.achados.flatMap(a=>[a.empresa+a.cidade.replace(" (Portugal)",""),a.whats]).concat(D.leads.flatMap(l=>[(l.empresa||"")+(l.cidade||"").replace(" (Portugal)",""),l.whats])).filter(Boolean);
+ let r;try{r=await api("/api/cacar/pt",{distrito,limite,ja})}catch(e){r={erro:"A busca não respondeu. Tente de novo com menos stands."}}
+ UI.ptBuscando=false;if(!r||r.erro){UI.ptResumo=r?.erro||"";return render()}
+ for(const a of r.achados)D.cacador.achados.push({id:uid(),d:HOJE(),status:"fila",nicho:"revendas_pt",fonte:"Mapa de Portugal",...a});
+ UI.ptResumo=`${DISTRITOS_PT[distrito]}: ${r.no_mapa} stands no mapa, ${r.achados.length} novos na fila (${r.achados.filter(a=>a.nota>=65).length} com telemóvel).`;salvar()}
 const FONTES_TXT=()=>D.cacador.fontes.map(f=>f.nome);
 function notaAchado(a){let s=30;if(/anunci/i.test(a.sinal))s+=25;if(/vendedor|atendente/i.test(a.sinal))s+=20;if(/demora/i.test(a.sinal))s+=20;if(a.whats)s+=10;return Math.min(100,s)}
 function formAchado(){abrirModal(`<h2>Achado manual</h2><div class="ff"><div><label>Empresa</label><input id="ac_e"></div><div><label>Cidade</label><input id="ac_c"></div>

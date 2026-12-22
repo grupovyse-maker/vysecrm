@@ -9,6 +9,7 @@ DADOS = os.path.join(PASTA, "dados")
 ARQ = os.path.join(DADOS, "crm.json")
 os.makedirs(DADOS, exist_ok=True)
 import urllib.request
+import cacador_pt
 
 # configuração: variáveis de ambiente (nuvem) ou arquivo .env local (fora do git)
 _envf = os.path.join(PASTA, ".env")
@@ -383,6 +384,13 @@ class H(SimpleHTTPRequestHandler):
             d["versao"] = d.get("versao", 0) + 1
             gravar(d)
             return self._json({"ok": True, "versao": d["versao"]})
+        if self.path == "/api/cacar/pt":
+            if u["papel"] not in ("Dono", "Sócio"):
+                return self._json({"erro": "Só Dono ou Sócio roda o caçador"}, 403)
+            try:
+                return self._json(cacador_pt.cacar(c.get("distrito", ""), c.get("limite", 50), c.get("ja") or []))
+            except Exception as e:
+                return self._json({"erro": str(e)})
         if self.path == "/api/claude":
             if u["papel"] not in ("Dono", "Sócio"):
                 return self._json({"erro": "Só Dono ou Sócio fala com o Claude"}, 403)
