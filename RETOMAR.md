@@ -62,3 +62,4 @@ Push: o git-credential-manager trava; usar `git -c credential.helper='!gh auth g
 ## Guia Portugal (22/12/2026)
 - Tela "Guia Portugal" (vGuia em index.html): 40 dias úteis de 04/01 a 26/02/2027, ondas de 30 stands; tarefa de cadência atrasada é arquivada. Cadência "fpt" com ligação, e-mail e WhatsApp. Testada local; publicada em 22/12.
 - Cada passo tem botões (ligar, WhatsApp, e-mail, Instagram, site) e texto PT com tradução (linksDe). Instagram de 46 stands gravado nos achados.
+- Guia: contatos do dia em um cartão por stand e lista "Todos os stands" (busca e filtro, botão Começar). Publicado em 22/12.

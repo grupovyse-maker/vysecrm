@@ -867,6 +867,12 @@ function atalhoDe(x){const v=(t,f)=>` <a class="btn s p" style="margin-left:6px;
  if(/reuni|1\.200/i.test(x))return fora("Guia",DOC_PT);
  if(/Aprovar a onda/.test(x))return "";
  return ir_("Tarefas","tarefas")}
+/* todos os stands: ver e clicar sem criar tarefa */
+function guiaTodos(){const b=(UI.ptBusca||"").toLowerCase(),f=UI.ptFiltro||"";
+ return D.cacador.achados.filter(a=>a.nicho==="revendas_pt"&&a.status!=="descartado"&&(a.empresa+" "+a.cidade).toLowerCase().includes(b)&&(f==="zap"?/Tem WhatsApp no site/.test(a.sinal):f==="email"?a.email:f==="insta"?a.insta:true)).sort((x,y)=>x.empresa.localeCompare(y.empresa,"pt"))}
+function guiaCartoes(){const L=guiaTodos();return `<div class="m" style="margin:8px 0">${L.length} stands</div>`+(L.map(a=>`<div style="padding:12px 0;border-bottom:1px solid var(--borda)"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(a.empresa)}</b> <span class="m">· ${esc(a.cidade.replace(" (Portugal)",""))}</span></div>${a.status==="fila"?`<button class="btn s p" onclick="guiaUm('${a.id}')">Começar</button>`:`<span class="pill" style="--c:var(--lima)">em cadência</span>`}</div>${linksDe({nicho:a.nicho,empresa:a.empresa,cidade:a.cidade,whats:a.whats,dor:a.sinal,email:a.email,insta:a.insta})}</div>`).join("")||`<div class="vazio">Nenhum stand</div>`)}
+function guiaUm(id){aprovarAchado(id,true);salvar();toast("Entrou na cadência")}
+
 function vGuia(){guiaArquivar();
  const h=HOJE(),antes=h<GUIA_INICIO,n=UI.guiaDia||guiaDiaDe(h),data=guiaData(n),sem=Math.floor((n-1)/5),dow=(n-1)%5;
  const [titulo,passos]=(sem<6?GUIA_DIA:GUIA_FIM)[dow];
@@ -884,7 +890,11 @@ function vGuia(){guiaArquivar();
   <ol style="margin:0;padding-left:20px;line-height:1.9">${passos.map(x=>`<li>${x}${atalhoDe(x)}</li>`).join("")}</ol>
   ${dow===0&&sem<6&&fila&&!antes?`<div class="acoes"><button class="btn" onclick="guiaAprovar()" ${UI.guiaAprovou===h?"disabled":""}>Aprovar os ${Math.min(30,fila)} stands desta onda</button></div>`:""}</div>
  <div class="card" style="margin-top:18px"><div class="ct"><h3>Contatos de hoje (${T.length})</h3></div>
-  ${T.map(t=>{const l=D.leads.find(x=>x.id===t.lead);return `<div style="padding:12px 0;border-bottom:1px solid var(--borda)"><div style="display:flex;gap:10px;align-items:center"><span class="pill" style="--c:var(--azul)">${esc(t.tipo)}</span><div style="flex:1;min-width:0;cursor:pointer" onclick="abrirLead('${t.lead}')">${esc(t.titulo)}</div><button class="btn s p" onclick="D.tarefas.find(x=>x.id==='${t.id}').feito=true;salvar()">Feito</button></div>${linksDe(l,t)}</div>`}).join("")||`<div class="vazio">Nenhum contato para hoje.</div>`}</div>`}
+  ${[...new Set(T.map(t=>t.lead))].map(id=>{const l=D.leads.find(x=>x.id===id),ts=T.filter(t=>t.lead===id);return `<div style="padding:12px 0;border-bottom:1px solid var(--borda)"><b style="cursor:pointer" onclick="abrirLead('${id}')">${esc(l.empresa||l.nome)}</b>${ts.map(t=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><span class="pill" style="--c:var(--azul)">${esc(t.tipo)}</span><div style="flex:1;min-width:0">${esc(t.titulo.replace((l.empresa||"")+": ",""))}</div><button class="btn s p" onclick="D.tarefas.find(x=>x.id==='${t.id}').feito=true;salvar()">Feito</button></div>`).join("")}${linksDe(l,ts[0])}</div>`}).join("")||`<div class="vazio">Nenhum contato para hoje.</div>`}</div>
+ <div class="card" style="margin-top:18px"><div class="ct"><h3>Todos os stands</h3></div>
+  <div class="ff"><div><label for="pt_b">Buscar por nome ou cidade</label><input id="pt_b" value="${esc(UI.ptBusca||"")}" oninput="UI.ptBusca=this.value;$('#pt_todos').innerHTML=guiaCartoes()"></div>
+  <div><label for="pt_f">Mostrar</label><select id="pt_f" onchange="UI.ptFiltro=this.value;$('#pt_todos').innerHTML=guiaCartoes()">${[["","Todos"],["zap","Com WhatsApp no site"],["email","Com e-mail"],["insta","Com Instagram"]].map(([v,n])=>`<option value="${v}" ${(UI.ptFiltro||"")===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
+  <div id="pt_todos">${guiaCartoes()}</div></div>`}
 
 /* ============ AUTOMAÇÕES ============ */
 function vAuto(){const t=UI.autoTab,L=D.automacoes.filter(a=>a.tipo===t);
