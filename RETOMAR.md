@@ -58,3 +58,7 @@ Push: o git-credential-manager trava; usar `git -c credential.helper='!gh auth g
 - Caçador tem "Busca automática: Portugal" por distrito (cacador_pt.py, lê mapa_pt.json, © OpenStreetMap, e o site de cada stand). Atualizar o mapa: python gerar_mapa_pt.py.
 - Canal "Revendas de carros Portugal" (nicho revendas_pt) e cadência fpt (ligação e e-mail; WhatsApp só com autorização).
 - Só fonte grátis, por decisão do Tony.
+
+## Guia Portugal (22/12/2026)
+- Tela "Guia Portugal" (vGuia em index.html): 40 dias úteis de 04/01 a 26/02/2027, ondas de 30 stands; tarefa de cadência atrasada é arquivada. Cadência "fpt" com ligação, e-mail e WhatsApp. Testada local; publicada em 22/12.
+- Cada passo tem botões (ligar, WhatsApp, e-mail, Instagram, site) e texto PT com tradução (linksDe). Instagram de 46 stands gravado nos achados.

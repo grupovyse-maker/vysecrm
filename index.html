@@ -353,15 +353,15 @@ async function iniciar(){if(!TOK)return telaLogin();const r=await api("/api/dado
  if(!r.db)await enviarDados();rodarRegras();render()}
 
 /* ============ moldura ============ */
-const MENU=[["dash","Painel","dash"],["pipe","Pipelines","pipe"],["contatos","Contatos","user"],["tarefas","Tarefas","task"],["agenda","Agenda","cal"],["funis","Funis de prospecção","funil"],
+const MENU=[["dash","Painel","dash"],["guia","Guia Portugal","task"],["pipe","Pipelines","pipe"],["contatos","Contatos","user"],["tarefas","Tarefas","task"],["agenda","Agenda","cal"],["funis","Funis de prospecção","funil"],
  null,["agente","Agente SDR","bot"],["cacador","Caçador de leads","mira"],["social","IA Social Selling","social"],["claude","Claude","claude"],["auto","Automações","auto"],["con","Conexões","plug"],["equipe","Equipe","team"],["cfg","Configurações","cfg"]];
-const TIT={whats:"Conversas do WhatsApp",social:"IA Social Selling",claude:"O que o Claude pode fazer",cacador:"Caçador de leads",dash:"Teu painel",pipe:"Pipelines por nicho",contatos:"Contatos e empresas",tarefas:"Tarefas de vendas",agenda:"Agenda",funis:"Funis de prospecção",agente:"Agente SDR",auto:"Automações",con:"Conexões",equipe:"Equipe",cfg:"Configurações"};
+const TIT={guia:"Guia do dia: Portugal",whats:"Conversas do WhatsApp",social:"IA Social Selling",claude:"O que o Claude pode fazer",cacador:"Caçador de leads",dash:"Teu painel",pipe:"Pipelines por nicho",contatos:"Contatos e empresas",tarefas:"Tarefas de vendas",agenda:"Agenda",funis:"Funis de prospecção",agente:"Agente SDR",auto:"Automações",con:"Conexões",equipe:"Equipe",cfg:"Configurações"};
 function menu(x){const l=$(".lat"),b=$(".bk");if(!l)return;const on=x===undefined?!l.classList.contains("on"):x;l.classList.toggle("on",on);b&&b.classList.toggle("on",on)}
 function ir(v){V=v;localStorage.setItem("vcrm_v",v);$(".lat")?.classList.remove("on");$(".bk")?.classList.remove("on");render();$(".prin")&&($(".prin").scrollTop=0)}
 function render(){
  if(!D)return;
  const pend=meus(D.tarefas).filter(t=>!t.feito&&t.data<=HOJE()).length;
- const telas={dash:vDash,pipe:vPipe,contatos:vContatos,tarefas:vTarefas,agenda:vAgenda,funis:vFunis,agente:vAgente,cacador:vCacador,whats:vWhats,social:vSocial,claude:vClaude,auto:vAuto,con:vCon,equipe:vEquipe,cfg:vCfg};
+ const telas={dash:vDash,pipe:vPipe,contatos:vContatos,tarefas:vTarefas,agenda:vAgenda,funis:vFunis,agente:vAgente,cacador:vCacador,guia:vGuia,whats:vWhats,social:vSocial,claude:vClaude,auto:vAuto,con:vCon,equipe:vEquipe,cfg:vCfg};
  const so=EU.papel==="Vendedor"?["cfg","equipe","con","claude"]:[];
  $("#raiz").innerHTML=`<div class="app"><div class="bk" onclick="menu(false)"></div><aside class="lat"><div class="marca"><img src="logo-vyse-branca.png" alt="" style="width:28px;height:28px">VYSE CRM</div>
  ${MENU.map(m=>m?(so.includes(m[0])?"":`<button class="it ${V===m[0]?"on":""}" onclick="ir('${m[0]}')">${I(m[2])}${m[1]}${m[0]==="tarefas"&&pend?`<span class="n">${pend}</span>`:""}</button>`):`<div class="sep"></div><div class="grupo">Máquina</div>`).join("")}
@@ -523,8 +523,8 @@ function abrirLead(id){const l=D.leads.find(x=>x.id===id),n=nicho(l.nicho),s=sco
  <div class="grade g3" style="gap:10px"><div class="mini"><b>Valor</b><span>${brl(l.valor)}</span></div><div class="mini" style="--c:var(--laranja)"><b>Origem</b><span>${esc(l.origem)}</span></div><div class="mini" style="--c:var(--lima)"><b>Responsável</b><span>${esc(usu(l.dono)?.nome||"—")}</span></div>
  <div class="mini"><b>${esc(n.campo)}</b><span>${esc(l.porte||"—")}</span></div><div class="mini" style="--c:${parado(l)?"var(--vermelho)":"var(--verde)"}"><b>Saúde</b><span>${parado(l)?"Parado há "+dias(l.mov)+" dias":"Em dia"}</span></div><div class="mini" style="--c:#c8b6ff"><b>Chance</b><span>${Math.round(prob(l)*100)}%</span></div></div>
  ${l.dor?`<label>Dor</label><div>${esc(l.dor)}</div>`:""}
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${wa?`<a class="btn s p" target="_blank" href="https://wa.me/${wa.length<=11?"55"+wa:wa}">WhatsApp</a>`:""}${l.insta?`<a class="btn s p" target="_blank" href="https://instagram.com/${esc(l.insta.replace("@",""))}">Instagram</a>`:""}
- <button class="btn s p" onclick="formTarefa(null,'${id}')">+ Tarefa</button><button class="btn s p" onclick="formEvento(null,{lead:'${id}',titulo:'Reunião · ${esc(l.nome).replace(/'/g,"")}'})">+ Reunião</button>
+ ${linksDe(l)}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn s p" onclick="formTarefa(null,'${id}')">+ Tarefa</button><button class="btn s p" onclick="formEvento(null,{lead:'${id}',titulo:'Reunião · ${esc(l.nome).replace(/'/g,"")}'})">+ Reunião</button>
  <button class="btn s p" onclick="colocarNoFunil('${id}')">Pôr numa cadência</button>${cv?`<button class="btn s p" onclick="fecharModal();UI.conv='${cv.id}';ir('agente')">Ver conversa</button>`:""}<button class="btn s p" onclick="formLead('${id}')">Editar</button></div>
  ${ts.length||evs.length?`<label>Pendências</label>`+ts.map(x=>`<div class="m clic" style="padding:8px 0" onclick="formTarefa('${x.id}')">☐ ${esc(x.titulo)} · ${dbr(x.data)}</div>`).join("")+evs.map(e=>`<div class="m clic" style="padding:8px 0" onclick="formEvento('${e.id}')">📅 ${esc(e.titulo)} · ${dbr(e.data)} ${e.hora}</div>`).join(""):""}
  <label>Anotar</label><div style="display:flex;gap:8px"><input id="nota" placeholder="O que aconteceu? (fica no histórico)"><button class="btn" onclick="anotar('${id}')">Salvar</button></div>
@@ -552,7 +552,7 @@ function vTarefas(){const h=HOJE(),f=UI.tarefaFiltro;let T=meus(D.tarefas);
  <button aria-label="Concluir" onclick="feito('${t.id}')" style="width:28px;height:28px;border-radius:50%;border:2px solid ${t.feito?"var(--verde)":"var(--borda2)"};background:${t.feito?"var(--verde)":"none"};cursor:pointer;flex:none"></button>
  <div class="tx" style="flex:1;min-width:0;cursor:pointer" onclick="${l?`abrirLead('${l.id}')`:`formTarefa('${t.id}')`}"><b style="${t.feito?"text-decoration:line-through;opacity:.5":""}">${esc(t.titulo)}</b><div class="m">${l?esc(l.nome)+" · "+esc(l.empresa||""):"Sem lead"} ${t.auto?" · automática":""}</div></div>
  <span class="pill" style="--c:var(--azul)">${esc(t.tipo)}</span><span class="m" style="${!t.feito&&t.data<h?"color:var(--vermelho)":""};min-width:70px;text-align:right">${t.data===h?"hoje":dbr(t.data)} ${t.hora||""}</span><span class="av esc-cel" style="width:26px;height:26px;font-size:10px">${ini(usu(t.dono)?.nome)}</span></div>${t.feito?"":blocoMsg(t,l)}`}).join("")||`<div class="vazio">Nada aqui. ${f==="hoje"?"Bora prospectar 👊":""}</div>`}</div>`}
-function blocoMsg(t,l){if(!l)return"";const wa=(l.whats||"").replace(/\D/g,"");
+function blocoMsg(t,l){if(!l)return"";if(l.nicho==="revendas_pt")return `<div style="padding:0 12px 14px 48px">${linksDe(l,t)}</div>`;const wa=(l.whats||"").replace(/\D/g,"");
  if(!t.msg)return `<div style="padding:0 12px 12px 48px"><button class="btn s p" onclick="gerarMsg('${t.id}')">${UI.gerando===t.id?"Escrevendo…":"✦ Mensagem do Claude"}</button></div>`;
  return `<div style="padding:0 12px 14px 48px"><div style="background:rgba(211,232,241,.07);border:1px solid rgba(211,232,241,.18);border-radius:12px;padding:10px 12px;line-height:1.5">${esc(t.msg)}</div>
  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn p" onclick="copiarMsg('${t.id}')">Copiar</button>${wa?`<a class="btn s p" target="_blank" href="https://wa.me/${wa.length<=11?"55"+wa:wa}?text=${encodeURIComponent(t.msg)}">Abrir no WhatsApp</a>`:""}
@@ -798,12 +798,93 @@ function gravarAchado(){const a={id:uid(),d:HOJE(),status:"fila",empresa:$("#ac_
 function aprovarAchado(id,silencio){const a=D.cacador.achados.find(x=>x.id===id);a.status="aprovado";
  const w=a.whats||"",l={id:uid(),cacador:true,nome:"Dono(a) da "+a.empresa,empresa:a.empresa,nicho:a.nicho,cidade:a.cidade,etapa:nicho(a.nicho).etapas[0],valor:D.config.valorPadrao,
   origem:/Biblioteca/.test(a.fonte)?"Biblioteca de Anúncios":/Vagas/.test(a.fonte)?"Vaga de vendedor + CNPJ":"Prospecção manual",canal:"WhatsApp não oficial",
-  whats:w.startsWith("@")?"":w,insta:w.startsWith("@")?w:"",dono:EU.id,criado:HOJE(),mov:HOJE(),dor:a.sinal,hist:[{d:HOJE(),t:`Achado pelo Caçador (${a.fonte}): ${a.sinal}`,por:"Caçador"}]};
+  whats:w.startsWith("@")?"":w,insta:w.startsWith("@")?w:a.insta||"",email:a.email||"",dono:EU.id,criado:HOJE(),mov:HOJE(),dor:a.sinal,hist:[{d:HOJE(),t:`Achado pelo Caçador (${a.fonte}): ${a.sinal}`,por:"Caçador"}]};
  D.leads.push(l);const f=D.funis.find(x=>x.ativo&&x.nicho===a.nicho)||D.funis.find(x=>x.ativo);
  if(f){l.funil=f.id;for(const p of f.passos){const d=new Date();d.setDate(d.getDate()+p.dia);D.tarefas.push({id:uid(),titulo:p.texto.replace("{nome}",l.nome).replace("{empresa}",l.empresa),lead:l.id,data:iso(d),tipo:p.canal,dono:l.dono,feito:false,auto:"cadencia"})}}
  fecharModal();if(!silencio){salvar();toast("Virou lead"+(f?" e entrou em “"+f.nome+"”":""))}}
 function aprovarTodos(){D.cacador.achados.filter(a=>a.status==="fila").forEach(a=>aprovarAchado(a.id,true));salvar();toast("Todos viraram lead")}
 function descartar(id){D.cacador.achados.find(x=>x.id===id).status="descartado";salvar()}
+
+/* ============ links de cada passo ============ */
+const DOC_PT="https://claude.ai/artifact/F2d2yZUfF8Mg4AA7NpgJCn",DGC="https://www.consumidor.gov.pt/informacao-publicidade/publicidade-nao-solicitada-pessoas-coletivas";
+/* texto de Portugal e, embaixo, o mesmo no português do Brasil */
+const MSG_PT={
+ liga:["Bom dia, o meu nome é Tony, do Grupo Vyse, no Brasil. Trabalhamos com stands para que os contactos se transformem em visitas. Posso fazer-lhe duas perguntas rápidas?",
+  "Bom dia, meu nome é Tony, do Grupo Vyse, no Brasil. Trabalhamos com lojas de carros para os contatos virarem visitas. Posso fazer duas perguntas rápidas?"],
+ zap:["Bom dia. Sou o Tony, do Grupo Vyse, no Brasil. Ajudamos stands a responder depressa e a marcar visitas. Posso fazer-lhe duas perguntas? Se preferir não receber mensagens, é só dizer.",
+  "Bom dia. Sou o Tony, do Grupo Vyse, no Brasil. Ajudamos lojas de carros a responder rápido e a marcar visitas. Posso fazer duas perguntas? Se preferir não receber mensagens, é só avisar."],
+ email1:["Bom dia. Sou o Tony, do Grupo Vyse. Ajudamos stands a responder depressa e a marcar visitas. Faz sentido uma conversa de 15 minutos na próxima semana? Se preferir não receber mais mensagens, basta responder a dizer.",
+  "Bom dia. Sou o Tony, do Grupo Vyse. Ajudamos lojas de carros a responder rápido e a marcar visitas. Faz sentido uma conversa de 15 minutos na semana que vem? Se preferir não receber mais, é só responder avisando."],
+ email2:["Bom dia. Volto a escrever porque um contacto sem resposta é uma visita que não acontece. Posso mostrar-lhe em 15 minutos como o fazemos? Se preferir não receber mais mensagens, basta responder a dizer.",
+  "Bom dia. Escrevo de novo porque um contato sem resposta é uma visita que não acontece. Posso mostrar em 15 minutos como fazemos? Se preferir não receber mais, é só avisar."],
+ fim:["Bom dia. Não quero insistir, por isso este é o meu último contacto. Se um dia quiser falar sobre visitas ao stand, basta responder a este e-mail.",
+  "Bom dia. Não quero insistir, então este é o meu último contato. Se um dia quiser falar sobre visitas à loja, é só responder este e-mail."]};
+function linksDe(l,t){if(!l)return"";const pt=l.nicho==="revendas_pt",tipo=t?.tipo||"",tit=t?.titulo||"";
+ const num=(l.whats||"").replace(/\D/g,""),wa=num&&num.length<=11?"55"+num:num;
+ const site=((l.dor||"").match(/https?:\/\/\S+|www\.\S+/)||[])[0],temZap=/Tem WhatsApp no site/.test(l.dor||"");
+ const qual=/último contacto|último contato/i.test(tit)?"fim":/e-mail 2/i.test(tit)?"email2":"email1";
+ const cidade=(l.cidade||"").replace(" (Portugal)",""),b=[];
+ const a=(canal,rotulo,href)=>b.push(`<a class="btn p ${tipo.startsWith(canal)?"":"s"}" target="_blank" rel="noopener" href="${esc(href)}">${rotulo}</a>`);
+ if(num)a("Ligação","📞 Ligar","tel:+"+wa);
+ if(num)a("WhatsApp",pt&&!temZap?"WhatsApp (só se autorizou)":"WhatsApp","https://wa.me/"+wa+(pt?"?text="+encodeURIComponent(MSG_PT.zap[0]):t?.msg?"?text="+encodeURIComponent(t.msg):""));
+ if(l.email)a("E-mail","✉ E-mail","mailto:"+l.email+(pt?"?subject="+encodeURIComponent("Contactos que não chegam a visita")+"&body="+encodeURIComponent(MSG_PT[qual][0]):""));
+ if(l.insta)a("Instagram","Instagram","https://instagram.com/"+l.insta.replace("@",""));
+ else a("Instagram","Procurar Instagram","https://www.google.com/search?q="+encodeURIComponent("site:instagram.com "+(l.empresa||l.nome)+" "+cidade));
+ if(site)a("Site","Site",site.startsWith("http")?site:"https://"+site);
+ let txt="";const k=tipo.startsWith("Ligação")?"liga":tipo.startsWith("WhatsApp")?"zap":tipo==="E-mail"?qual:"";
+ if(pt&&k)txt=`<details style="margin-top:8px"><summary class="m" style="cursor:pointer">Ver o que dizer</summary><div style="line-height:1.6;padding-top:6px">${MSG_PT[k][0]}</div><div class="m" style="line-height:1.6;padding-top:6px">Tradução: ${MSG_PT[k][1]}</div></details>`;
+ return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${b.join("")}</div>${txt}`}
+
+/* ============ GUIA PORTUGAL (dia a dia) ============ */
+const GUIA_INICIO="2027-01-04",GUIA_DIAS=40;
+const GUIA_SEM=["Onda 1: primeiros 30 stands","Onda 2: mais 30 stands","Onda 3: mais 30 stands","Onda 4: mais 30 stands","Onda 5: mais 30 stands","Última onda: os que sobraram","Reuniões e propostas","Fechamento"];
+const GUIA_DIA=[
+ ["Abrir a semana",["Aprovar a onda da semana (botão abaixo)","Ligar aos aprovados: falar com o sócio-gerente (dono) e pedir 15 minutos","Anotar em cada lead o que respondeu"]],
+ ["Escrever",["Enviar o e-mail 1 do guia (só empresa fora da lista de oposição)","WhatsApp 1, à mão, só para quem divulga WhatsApp no site ou autorizou","Marcar na Agenda toda reunião aceita"]],
+ ["Preparar e reunir",["Fazer as reuniões de 15 minutos: perguntar quantos contatos perde e quanto ganha por carro","Apresentar os 1.200 € por mês na mesma chamada","Marcar a resposta para dali a 2 dias"]],
+ ["Segunda ligação",["Ligar de novo, noutro horário, para quem não atendeu","Pedir indicação de outro stand em cada conversa","Cobrar as respostas de proposta"]],
+ ["Fechar a semana",["Ver os números abaixo: conversas, reuniões e vendas","Mover cada lead para a etapa certa","Parar quem pediu para não receber"]]];
+const GUIA_FIM=[
+ ["Listar quem está em aberto",["Separar quem teve reunião e não respondeu","Ligar a esses primeiro"]],
+ ["Propostas",["Reenviar o resumo da proposta com o que o dono disse na reunião"]],
+ ["Objeções",["Ligar a quem disse “vou pensar” e perguntar o que falta para decidir"]],
+ ["Decisão",["Pedir sim ou não, com data de início"]],
+ ["Fechar a semana",["Contar as vendas","Passar quem não decidiu para a lista de março"]]];
+function guiaDiaDe(iso_){let n=0;const d=new Date(GUIA_INICIO+"T12:00");while(iso(d)<=iso_&&n<GUIA_DIAS){if(d.getDay()%6)n++;d.setDate(d.getDate()+1)}return Math.max(n,1)}
+function guiaData(n){const d=new Date(GUIA_INICIO+"T12:00");let c=1;while(c<n){d.setDate(d.getDate()+1);if(d.getDay()%6)c++}return iso(d)}
+function guiaLeads(){return meus(D.leads).filter(l=>l.nicho==="revendas_pt")}
+/* atrasada morre, não acumula: só as tarefas de cadência de Portugal */
+function guiaArquivar(){const ids=new Set(guiaLeads().map(l=>l.id)),h=HOJE();let n=0;
+ for(const t of D.tarefas)if(!t.feito&&t.auto==="cadencia"&&t.data<h&&ids.has(t.lead)){t.feito=true;t.arquivada=true;n++}
+ if(n)setTimeout(salvar,0)}
+function guiaAprovar(){const L=D.cacador.achados.filter(a=>a.status==="fila"&&a.nicho==="revendas_pt").sort((a,b)=>/WhatsApp/.test(b.sinal)-/WhatsApp/.test(a.sinal)||b.nota-a.nota).slice(0,30);
+ if(!L.length)return toast("Não há mais stands na fila");if(!confirm(`Aprovar ${L.length} stands e começar a cadência deles hoje?`))return;
+ L.forEach(a=>aprovarAchado(a.id,true));UI.guiaAprovou=HOJE();salvar();toast(L.length+" stands entraram na cadência")}
+function atalhoDe(x){const v=(t,f)=>` <a class="btn s p" style="margin-left:6px;padding:2px 10px" ${f}>${t} →</a>`,ir_=(t,d)=>v(t,`onclick="ir('${d}')"`),fora=(t,u)=>v(t,`target="_blank" rel="noopener" href="${u}"`);
+ if(/oposição/.test(x))return fora("Lista de oposição",DGC);
+ if(/Agenda/.test(x))return ir_("Agenda","agenda");
+ if(/etapa|números abaixo|Contar as vendas|reunião e não respondeu|proposta|vou pensar|sim ou não|março/i.test(x))return ir_("Pipeline","pipe");
+ if(/reuni|1\.200/i.test(x))return fora("Guia",DOC_PT);
+ if(/Aprovar a onda/.test(x))return "";
+ return ir_("Tarefas","tarefas")}
+function vGuia(){guiaArquivar();
+ const h=HOJE(),antes=h<GUIA_INICIO,n=UI.guiaDia||guiaDiaDe(h),data=guiaData(n),sem=Math.floor((n-1)/5),dow=(n-1)%5;
+ const [titulo,passos]=(sem<6?GUIA_DIA:GUIA_FIM)[dow];
+ const L=guiaLeads(),ids=new Set(L.map(l=>l.id)),T=D.tarefas.filter(t=>ids.has(t.lead)&&t.data===h&&!t.feito);
+ const fila=D.cacador.achados.filter(a=>a.status==="fila"&&a.nicho==="revendas_pt").length;
+ const reun=D.eventos.filter(e=>ids.has(e.lead)).length,vendas=L.filter(l=>l.etapa==="Fechado").length;
+ return `${antes?`<div class="aviso">O plano começa em ${dbr(GUIA_INICIO)}. Antes disso: escolher o número e o e-mail de Portugal, pedir a lista de oposição, confirmar a regra da ligação com um advogado e separar um caso de resultado.</div>`:""}
+ <div class="grade g4" style="margin-bottom:18px">
+  <div class="card mini" style="--c:var(--azul)"><b>Stands em cadência</b><span style="font-size:20px;font-weight:800">${L.length} <small class="m">· ${fila} na fila</small></span></div>
+  <div class="card mini" style="--c:var(--lima)"><b>Reuniões</b><span style="font-size:20px;font-weight:800">${reun}</span></div>
+  <div class="card mini" style="--c:var(--laranja)"><b>Vendas</b><span style="font-size:20px;font-weight:800">${vendas} <small class="m">/ meta 10</small></span></div>
+  <div class="card mini" style="--c:#c8b6ff"><b>Horário de ligar</b><span style="font-size:20px;font-weight:800">7h às 9h</span></div></div>
+ <div class="card"><div class="ct"><div style="flex:1"><h3>Dia ${n} de ${GUIA_DIAS}: ${titulo}</h3><div class="sub">${dbr(data)} · Semana ${sem+1}: ${GUIA_SEM[sem]}</div></div>
+  <button class="btn s p" ${n<=1?"disabled":""} onclick="UI.guiaDia=${n-1};render()">‹</button><button class="btn s p" ${n>=GUIA_DIAS?"disabled":""} onclick="UI.guiaDia=${n+1};render()">›</button></div>
+  <ol style="margin:0;padding-left:20px;line-height:1.9">${passos.map(x=>`<li>${x}${atalhoDe(x)}</li>`).join("")}</ol>
+  ${dow===0&&sem<6&&fila&&!antes?`<div class="acoes"><button class="btn" onclick="guiaAprovar()" ${UI.guiaAprovou===h?"disabled":""}>Aprovar os ${Math.min(30,fila)} stands desta onda</button></div>`:""}</div>
+ <div class="card" style="margin-top:18px"><div class="ct"><h3>Contatos de hoje (${T.length})</h3></div>
+  ${T.map(t=>{const l=D.leads.find(x=>x.id===t.lead);return `<div style="padding:12px 0;border-bottom:1px solid var(--borda)"><div style="display:flex;gap:10px;align-items:center"><span class="pill" style="--c:var(--azul)">${esc(t.tipo)}</span><div style="flex:1;min-width:0;cursor:pointer" onclick="abrirLead('${t.lead}')">${esc(t.titulo)}</div><button class="btn s p" onclick="D.tarefas.find(x=>x.id==='${t.id}').feito=true;salvar()">Feito</button></div>${linksDe(l,t)}</div>`}).join("")||`<div class="vazio">Nenhum contato para hoje.</div>`}</div>`}
 
 /* ============ AUTOMAÇÕES ============ */
 function vAuto(){const t=UI.autoTab,L=D.automacoes.filter(a=>a.tipo===t);
