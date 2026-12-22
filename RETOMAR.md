@@ -50,3 +50,6 @@ Toda auditoria do CRM inclui: (1) abrir num navegador de verdade e passar pelas 
 e no computador, (3) revisar o design (espaçamento, alinhamento, texto, alvo de toque, contraste).
 Teste: copiar a pasta para D:\teste-crm, subir com PORT=5190 sem .env (banco vazio, "Carregar exemplos" em Configurações). Nunca logar no site de produção.
 Push: o git-credential-manager trava; usar `git -c credential.helper='!gh auth git-credential' push origin main`. Deploy: API do Render.
+
+## Login salvo pelo navegador (22/12/2026)
+- Tela de entrar virou formulário com `autocomplete`, para o navegador oferecer salvar a senha (commit 2115ff8, no ar). Testado em cópia local; falta o Tony confirmar no aparelho dele.
